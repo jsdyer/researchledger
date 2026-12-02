@@ -6,6 +6,8 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
+from funding import coverage, FUNDER
+from xml.etree import ElementTree
 
 
 class BuildTests(unittest.TestCase):
@@ -59,6 +61,32 @@ class BuildTests(unittest.TestCase):
         self.edit(data_info={"mode": "local", "detail": ""})
         with self.assertRaisesRegex(ValueError, "homepage card"):
             metadata(self.root)
+
+    def test_funding_guide_and_probe_follow_captured_works(self):
+        capture = {"capturedAt": "2026-01-05T03:04:05Z", "records": [
+            {"work": {"DOI": "10.1234/one", "funder": [
+                {"DOI": FUNDER, "award": ["A"]}, {"DOI": FUNDER, "award": ["B"]}]}},
+            {"work": {"DOI": "10.1234/two", "funder": [
+                {"DOI": FUNDER}, {"name": "Another funder", "award": ["C"]}]}},
+            {"work": {"DOI": "10.1234/three"}},
+            {"work": {"DOI": "10.1234/one", "funder": [{"name": "A name-only funder"}]}},
+        ]}
+        self.assertEqual(coverage(capture), {"capturedAt": capture["capturedAt"], "workCount": 3,
+            "worksWithFunding": 2, "worksWithAwardText": 2,
+            "exampleFunder": {"doi": FUNDER, "workCount": 2, "worksWithAwardText": 1}})
+        build(self.root)
+        output = self.root / "dist"
+        stats = json.loads((output / "data/funding-coverage.json").read_text())
+        latest = json.loads((output / "data/ledger.json").read_text())["captures"][0]
+        self.assertEqual(stats["capturedAt"], latest["capturedAt"])
+        self.assertEqual(stats["workCount"], len({r["work"]["DOI"].lower() for r in latest["records"]}))
+        guide = (output / "funding-records/index.html").read_text()
+        self.assertNotIn("{{", guide)
+        self.assertIn(stats["capturedAt"], guide)
+        self.assertIn(f'{stats["workCount"]} distinct works', guide)
+        entries = ElementTree.parse(output / "sitemap.xml").findall(".//{*}loc")
+        self.assertEqual([entry.text for entry in entries], [
+            "https://coolcode.ca/researchledger/", "https://coolcode.ca/researchledger/funding-records/"])
 
     def test_browser_access_is_explicit(self):
         self.edit(access="install")

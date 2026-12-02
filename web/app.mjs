@@ -1,4 +1,4 @@
-import {normalize, filterRecords, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
+import {normalize, filterRecords, fundingGroups, fundingMatches, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
 const $ = id => document.getElementById(id);
 const state = {ledger: null, mode: 'saved', capture: 0, topic: '', records: [], visible: [], selected: '', liveAt: '', liveURL: '', busy: false};
 let config={institutions:[],maxSavedSearches:40};let savedSearches=[];const savedKey='coolcode:researchledger:searches:v1';
@@ -21,7 +21,7 @@ function setSaved() {
 }
 function setMode(mode) {
   viewGeneration++; if (activeRequest) activeRequest.abort();
-  state.mode = mode;
+  state.mode = mode; state.funder = ''; $('award').value = '';
   $('saved-controls').hidden = mode !== 'saved'; $('search-form').hidden = mode !== 'live';
   for (const option of ['saved', 'live']) { $(option + '-mode').classList.toggle('active', option === mode); $(option + '-mode').setAttribute('aria-pressed', String(option === mode)); }
   $('filter').value = ''; state.selected = '';
@@ -29,12 +29,29 @@ function setMode(mode) {
   else { state.records = []; render(); status('Enter a search to retrieve up to 40 live matches from Crossref.'); $('search-query').focus(); }
 }
 function render() {
-  state.visible = filterRecords(state.records, {query:$('filter').value, topic:state.mode === 'saved' ? state.topic : '', sort:$('sort').value,institution:config.institutions.find(i=>i.id===$('institution').value)});
+  const base = filterRecords(state.records, {query:$('filter').value, topic:state.mode === 'saved' ? state.topic : '', sort:$('sort').value,institution:config.institutions.find(i=>i.id===$('institution').value)});
+  const groups = fundingGroups(base);
+  const selected = state.funder || '';
+  const missing = base.filter(work => !work.funders.length).length;
+  const choices = [new Option('Any funder', ''), new Option(`No funding metadata (${missing})`, 'missing')];
+  for (const group of groups) {
+    const identity = group.key.startsWith('name:') ? 'name only' : group.key.replace('https://ror.org/', 'ROR ');
+    choices.push(new Option(`${group.name} · ${identity} (${group.count})`, group.key));
+  }
+  if (selected && !choices.some(option => option.value === selected)) {
+    choices.push(new Option(`${selected.replace(/^name:/, '')} (0)`, selected));
+  }
+  $('funder').replaceChildren(...choices);
+  $('funder').value = selected;
+  $('award').disabled = selected === 'missing';
+  state.visible = base.filter(work => fundingMatches(work, selected, $('award').value));
+  $('funding-summary').textContent = `${state.visible.length} of ${base.length} works match the funding filters. ${missing} of ${base.length} have no deposited funding metadata.`;
   $('record-count').textContent = state.visible.length;
   $('funding-count').textContent = state.visible.filter(r => r.funders.length).length;
   $('view-label').textContent = state.mode === 'saved' ? 'CURATED SEARCH SAMPLE' : 'LIVE CROSSREF RESULTS';
   $('view-title').textContent = state.mode === 'saved' ? ({wildfire:'Wildfire & health',water:'Water & climate',open:'Open government'}[state.topic] || 'A Canadian reading room') : 'Follow your question';
   if (state.mode === 'saved' && capture()) status(`${state.visible.length} of ${state.records.length} records · captured ${datetime(capture().capturedAt)} · search sample, not complete coverage.`);
+  if (state.mode === 'live' && state.liveAt) status(`${state.visible.length} of ${state.records.length} live records · captured ${datetime(state.liveAt)}.`);
   $('export-csv').disabled = !state.visible.length;
   renderTimeline();
   const results = $('results'); results.replaceChildren();
@@ -51,7 +68,7 @@ function render() {
     button.addEventListener('click', () => { state.selected = record.id; document.querySelectorAll('.record').forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed',String(b === button)); }); renderDetail(record); });
     results.append(button);
   }
-  if (!state.visible.length) results.append(el('p', state.records.length ? 'No records match this filter. Try a shorter term or choose another topic.' : state.mode === 'live' ? 'Your next research trail starts here. Search by topic, title, author or DOI.' : 'The saved sample is unavailable. Try Search Crossref for live records.', 'empty'));
+  if (!state.visible.length) results.append(el('p', state.records.length ? 'No works match these filters. Check the funder, award text, topic or affiliation.' : state.mode === 'live' ? 'Your next research trail starts here. Search by topic, title, author or DOI.' : 'The saved sample is unavailable. Try Search Crossref for live records.', 'empty'));
   renderDetail(state.visible.find(r => r.id === state.selected));
 }
 function renderTimeline() {
@@ -74,7 +91,15 @@ function renderDetail(record) {
   for (const [name, value] of [['Published',record.published || 'Not supplied'],['Cited-by in Crossref',record.citations === null ? 'Not supplied' : record.citations.toLocaleString()],['Journal / series',record.journal || 'Not supplied'],['Publisher',record.publisher || 'Not supplied']]) { const entry = el('div'); entry.append(el('dt',name),el('dd',value)); metadata.append(entry); }
   detail.append(metadata);
   detail.append(section('Recorded author affiliations',[el('p',record.affiliations.join('; ')||'No affiliations supplied in this record.')]));
-  const funders = el('ul'); for (const f of record.funders) funders.append(el('li', f.name + (f.awards.length ? ` · Award ${f.awards.join(', ')}` : '')));
+  const funders = el('ul');
+  for (const f of record.funders) {
+    const item = el('li', f.name || 'Name not supplied');
+    if (f.doi || f.key.startsWith('https://ror.org/')) {
+      item.append(' · ', link(f.doi || f.key, f.doi ? 'https://doi.org/' + f.doi : f.key));
+    }
+    if (f.awards.length) item.append(' · Award: ' + f.awards.join(', '));
+    funders.append(item);
+  }
   detail.append(section('Funding in this record', record.funders.length ? [funders] : [el('p','No funding metadata was supplied in this record. This does not establish that the work was unfunded.')]));
   const updates = [...record.updates, ...record.relations];
   if (updates.length) { const list = el('ul'); for (const u of updates) { const item = el('li'); item.append(document.createTextNode(u.kind.replaceAll('-', ' ') + (u.date ? ` (${u.date})` : '') + ': ')); if (u.idType === 'doi' && /^10\.\d{4,9}\/\S+$/.test(u.id)) item.append(link(u.id,'https://doi.org/' + u.id)); else item.append(document.createTextNode(u.id)); list.append(item); } detail.append(section('Recorded updates & relationships', [list,el('p','These are directional links supplied in metadata. They may point from an update notice to the affected work; they are not a complete correction or retraction check.')])); }
@@ -117,7 +142,9 @@ function applyLive(payload,url,at) {
   if (payload.status !== 'ok' || !payload.message) throw new Error('Crossref returned an unexpected response. Existing results were preserved.');
   const raw = payload.message.items || (payload.message.DOI ? [payload.message] : null);
   if (!Array.isArray(raw)) throw new Error('Crossref returned an unexpected result format.');
-  const records = raw.map(r => normalize(r));
+  const byDoi = new Map(raw.map(item => { const record = normalize(item); return [record.id, record]; }));
+  const records = [...byDoi.values()];
+  state.funder = ''; $('award').value = '';
   state.records = records; state.liveURL = url; state.liveAt = at; state.selected = ''; $('filter').value = ''; render();
 }
 function renderSavedSearches(){const box=$('saved-searches');box.replaceChildren();savedSearches.forEach((query,index)=>{const row=el('div');const b=el('button',query.query);b.type='button';b.addEventListener('click',()=>{setMode('live');$('search-query').value=query.query;$('search-mode').value=query.mode;$('search-mode').dispatchEvent(new Event('change'));$('from').value=query.from;$('until').value=query.until;$('institution').value=query.institution;updateInstitution();status('Saved search restored. Select Search Crossref to request current results.');});const remove=el('button','Remove');remove.type='button';remove.setAttribute('aria-label','Remove saved search '+query.query);remove.addEventListener('click',()=>{savedSearches.splice(index,1);persistSearches();});row.append(b,remove);box.append(row);});}
@@ -130,10 +157,16 @@ $('saved-mode').addEventListener('click', () => setMode('saved'));
 $('live-mode').addEventListener('click', () => setMode('live'));
 $('capture').addEventListener('change', () => { state.capture = Number($('capture').value); setSaved(); });
 $('topic-buttons').addEventListener('click', event => { const button = event.target.closest('button[data-topic]'); if (!button) return; state.topic = button.dataset.topic; $('filter').value = ''; document.querySelectorAll('[data-topic]').forEach(b => b.classList.toggle('selected',b===button)); render(); });
+$('funder').addEventListener('change', () => {
+  state.funder = $('funder').value;
+  if (state.funder === 'missing') $('award').value = '';
+  render();
+});
+$('award').addEventListener('input', render);
 $('filter').addEventListener('input',render); $('sort').addEventListener('change',render);
 $('search-form').addEventListener('submit',liveSearch);
 $('search-mode').addEventListener('change',() => { const disabled = $('search-mode').value === 'doi'; $('from').disabled = disabled; $('until').disabled = disabled; });
-$('export-csv').addEventListener('click',() => download('research-ledger.csv',csv(state.visible),'text/csv;charset=utf-8'));
+$('export-csv').addEventListener('click',() => download('research-ledger.csv',csv(state.visible,state.mode === 'saved' ? capture().capturedAt : state.liveAt),'text/csv;charset=utf-8'));
 try {
   const configResponse=await fetch('./config.json');if(!configResponse.ok)throw Error('Configuration unavailable');config=await configResponse.json();for(const i of config.institutions){const o=el('option',i.label);o.value=i.id;$('institution').append(o);}try{savedSearches=validateSavedSearches(JSON.parse(localStorage.getItem(savedKey)));}catch{}renderSavedSearches();
   const response = await fetch('./data/ledger.json'); if (!response.ok) throw new Error('Saved collection unavailable');
@@ -141,5 +174,8 @@ try {
   $('capture-count').textContent = state.ledger.captures.length;
   $('latest-date').textContent = prettyDate(state.ledger.captures[0].capturedAt);
   state.ledger.captures.forEach((c,i) => { const option=el('option',datetime(c.capturedAt)); option.value=i; $('capture').append(option); });
+  const preset = new URLSearchParams(location.search);
+  state.funder = (preset.get('funder') || '').slice(0, 300);
+  $('award').value = state.funder === 'missing' ? '' : (preset.get('award') || '').slice(0, 200);
   setSaved();
 } catch { $('latest-date').textContent = 'Saved sample unavailable'; $('capture-count').textContent='0'; state.records=[]; render(); status('The saved collection could not load. Search Crossref remains available for live lookups.',true); }

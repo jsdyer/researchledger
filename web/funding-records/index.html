@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trace a research funder and award in Crossref · Research Ledger</title>
+  <meta name="description" content="Follow two Environment and Climate Change Canada award identifiers from one freshwater research paper to the original Crossref funding record. Explore the dated Canadian research sample.">
+  <link rel="canonical" href="https://coolcode.ca/researchledger/funding-records/">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to the funding guide</a>
+  <header class="topbar"><a href="https://coolcode.ca/" class="brand">CoolCode<span>.ca</span></a><a href="../">Research Ledger</a></header>
+  <main class="funding-guide" id="guide">
+    <p class="eyebrow">RESEARCH LEDGER / FUNDING RECORDS</p>
+    <h1>Trace a funder and award in Crossref</h1>
+    <p class="intro">A paper can name one funder several times. Use the paper DOI, funder identifier and award text together to see what a publisher recorded.</p>
+    <section>
+      <h2>Two award entries on one freshwater paper</h2>
+      <p><a href="https://doi.org/10.1016/j.ecolmodel.2025.111458"><i>Modelling sediment diagenesis processes in a freshwater ecosystem experiencing transient external phosphorus and iron loading</i></a> has work DOI <code>10.1016/j.ecolmodel.2025.111458</code>. Its November 30, 2026 capture lists two entries for Environment and Climate Change Canada.</p>
+      <table>
+        <caption>Funding entries in the captured paper metadata</caption>
+        <thead><tr><th scope="col">Funder identifier</th><th scope="col">Award text</th></tr></thead>
+        <tbody><tr><td>10.13039/501100008638</td><td>GCXE18P102</td></tr><tr><td>10.13039/501100008638</td><td>GCXE23P093</td></tr></tbody>
+      </table>
+      <p>Both rows belong to the same work DOI. The ledger counts one work for this funder. The award strings carry no payment amount. For grant terms or amounts, consult the funder’s own award record.</p>
+      <p><a href="https://api.crossref.org/works/10.1016/j.ecolmodel.2025.111458">Current Crossref record</a> · <a href="https://api.crossref.org/funders/501100008638">Crossref funder identity</a> · <a href="https://raw.githubusercontent.com/jsdyer/researchledger/ed5ce82ca396e649e92c94a7c594a2accafe891b/web/data/ledger.json">Archived November 30 capture (JSON)</a></p>
+    </section>
+    <section>
+      <h2>Find the award in the saved sample</h2>
+      <p>The latest capture, dated <time datetime="{{CAPTURED_AT}}">{{CAPTURE_DATE}}</time>, contains <strong>{{WORKS}} distinct works</strong>. Of these, {{WITH_FUNDING}} have recorded funding metadata. {{AGENCY_WORKS}} works list the department’s funder DOI. {{AGENCY_AWARDS}} of those include award text for that identifier.</p>
+      <ol>
+        <li><a href="../?funder=10.13039%2F501100008638#funding-heading">Open the works listing the department’s funder DOI</a>. The other topic, title and affiliation filters narrow this same sample.</li>
+        <li>Type <code>GCXE18P102</code> in <b>Award text contains</b>, or <a href="../?funder=10.13039%2F501100008638&amp;award=GCXE18P102#funding-heading">open that award search</a>. A work must contain the award text on an entry for the selected funder.</li>
+        <li>Open a work to see all of its funding entries. Save its JSON receipt to keep the capture time and original metadata. Export the filtered CSV to keep one row per work with its funding entries grouped by funder.</li>
+      </ol>
+      <p>Weekly search samples change with Crossref rankings and deposits. If a newer sample omits the paper, use its <a href="https://api.crossref.org/works/10.1016/j.ecolmodel.2025.111458">original Crossref record</a> or look up the work DOI in the ledger’s live search.</p>
+    </section>
+    <section>
+      <h2>How the funder filter counts works</h2>
+      <p>Each work DOI counts once per funder. A work with two funders appears under both, so adding the funder counts can double-count papers. The filter groups entries by deposited funder DOI, then by ROR identifier when a DOI is unavailable. Entries with only a name form a separate group under that name. Different identifiers can describe the same organization.</p>
+      <p>The “No funding metadata” option finds works whose deposits supply no usable funder or award entry. Funding disclosure is incomplete and these records can still describe funded work. <a href="https://www.crossref.org/documentation/funder-registry/">Crossref’s Open Funder Registry documentation</a> explains how these funder identifiers are assigned.</p>
+    </section>
+    <p><a href="../">Return to Research Ledger</a></p>
+  </main>
+</body>
+</html>

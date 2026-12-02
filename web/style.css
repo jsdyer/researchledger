@@ -2,3 +2,21 @@
 @media(min-width:1500px){.record-layout{grid-template-columns:1.2fr 1fr}}@media(max-width:1100px){.workspace{grid-template-columns:210px minmax(0,1fr);gap:25px;padding-left:30px;padding-right:30px}.record-layout{grid-template-columns:1fr}.detail{position:static}.record-list{max-height:510px}.hero{padding-left:30px;padding-right:30px}.summary{margin:0 30px}.summary>div{padding:0 18px}.method{margin:0 30px;gap:40px}.topbar{padding-left:30px;padding-right:30px}}@media(max-width:700px){.topbar{padding:18px 20px}.series{display:none}.hero{padding:32px 20px;display:block}.hero-note{display:none}h1{font-size:49px}.intro{font-size:14px}.summary{margin:0 20px;grid-template-columns:1fr 1fr;padding:0}.summary>div{padding:16px!important;border-bottom:1px solid var(--line)}.summary>div:nth-child(2){border-right:0}.summary span{font-size:30px}.summary-date strong{font-size:12px}.summary-date small{font-size:8px}.summary p{font-size:10px}.workspace{display:block;padding:26px 20px}.sidebar{padding:0;border:0;margin-bottom:28px}.mode-switch{max-width:350px;margin-bottom:18px}.topics{display:grid;grid-template-columns:1fr 1fr;gap:4px}.topics button{font-size:11px}.sidebar .section-label{margin-bottom:7px}.sidebar label{margin-top:12px}.sidebar select{font-size:12px}.side-note{display:none}.date-fields{grid-template-columns:1fr 1fr}.results-heading{align-items:end}.results-heading h2{font-size:28px}.results-heading .quiet{font-size:10px;padding:8px}.filter-row{grid-template-columns:1fr}.record-list{max-height:470px}.record-layout{gap:20px}.record h3{font-size:20px}.record{padding:17px 12px}.detail{padding:20px}.method{display:block;margin:22px 20px 0;padding:30px 0}.method>div:first-child{margin-bottom:25px}.method h2{font-size:31px}footer{padding:22px 20px;flex-wrap:wrap}footer>span{display:none}footer div{flex-wrap:wrap;gap:12px}.bar-column{min-width:15px}.bar-column small{font-size:7px}}
 
 .institution-controls,.saved-searches{margin-top:1.5rem;border-top:1px solid #9caeaf;padding-top:1rem}.saved-searches button{margin:.3rem .3rem .3rem 0;overflow-wrap:anywhere;max-width:100%}.saved-searches>div>div{border-top:1px solid #c8d4d4;padding:.5rem 0}#institution-feed a{font-size:.85rem}
+
+.funding-panel { margin: 18px 0; padding: 15px; background: var(--pale); border-left: 3px solid #477369; }
+.funding-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 15px; }
+.funding-heading h3 { margin: 0; font: 22px/1.25 Georgia, serif; }
+.funding-heading a { font-size: 12px; }
+.funding-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+.funding-fields label { margin: 10px 0 4px; }
+.funding-fields input, .funding-fields select { font-size: 13px; }
+.funding-panel .help { margin: 10px 0 0; }
+.funding-guide { max-width: 52rem; padding: 42px 24px; overflow-wrap: anywhere; }
+.funding-guide h1 { font-size: clamp(40px, 6vw, 64px); }
+.funding-guide section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.funding-guide h2 { font-size: 29px; margin-bottom: 12px; }
+.funding-guide table { width: 100%; border-collapse: collapse; background: var(--white); margin: 18px 0; }
+.funding-guide caption { text-align: left; font-size: 13px; }
+.funding-guide td, .funding-guide th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.funding-guide li { margin-bottom: 10px; }
+@media (max-width: 700px) { .funding-fields { grid-template-columns: minmax(0, 1fr); gap: 0; } }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
+from funding import generate as generate_funding
 from rss import generate as generate_rss
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 def metadata(root=ROOT):
     tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
     required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
+    if not isinstance(tool, dict) or not required <= set(tool) <= required | {'use_cases'}:
         raise ValueError("tool.json has missing or unknown fields")
     for key in required - {"tags", "data_info"}:
         if not isinstance(tool[key], str) or not tool[key].strip():
@@ -77,6 +78,13 @@ def build(root=ROOT):
         index.write_text(page, encoding="utf-8")
         (stage / ".nojekyll").touch()
         generate_rss(root,stage)
+        generate_funding(stage)
+        pages = [tool["url"], tool["url"] + "funding-records/"]
+        entries = "".join(f"<url><loc>https://coolcode.ca{path}</loc></url>\n" for path in pages)
+        (stage / "sitemap.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + entries + '</urlset>\n'
+        )
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(stage, output)

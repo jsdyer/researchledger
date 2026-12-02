@@ -1,7 +1,7 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Search research metadata, inspect funding and updates, and follow dated Crossref records.",
+  "description": "Search research papers by funder and award, inspect recorded updates, and trace dated Crossref metadata.",
   "category": "explorers",
   "tags": [
     "research",
@@ -17,7 +17,13 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Crossref bibliographic metadata from live searches and weekly snapshots of three Canadian topic queries; selected records, not complete research coverage.",
+    "detail": "Crossref live search and weekly saved samples from three Canadian topic queries and four university affiliation queries.",
     "cadence": "Weekly"
-  }
+  },
+  "use_cases": [
+    {
+      "path": "funding-records/",
+      "title": "Trace a research funder and award in Crossref"
+    }
+  ]
 }

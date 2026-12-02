@@ -23,6 +23,14 @@
     <section class="results-area" aria-label="Research records"><div class="results-heading"><div><p class="section-label" id="view-label">CURATED SEARCH SAMPLE</p><h2 id="view-title">A Canadian reading room</h2></div><button id="export-csv" class="quiet">Export CSV ↓</button></div>
       <p id="status" class="status" role="status" aria-live="polite">Loading saved research records…</p>
       <div class="filter-row"><label class="filter-search"><span class="sr-only">Filter these results</span><input id="filter" type="search" placeholder="Filter title, author, funder or DOI…"></label><label><span class="sr-only">Sort results</span><select id="sort"><option value="newest">Newest publication</option><option value="citations">Most cited in Crossref</option><option value="title">Title A–Z</option></select></label></div>
+      <section class="funding-panel" aria-labelledby="funding-heading">
+        <div class="funding-heading"><h3 id="funding-heading">Explore funding records</h3><a href="./funding-records/">How to trace an award</a></div>
+        <div class="funding-fields">
+          <div><label for="funder">Recorded funder</label><select id="funder"><option value="">Any funder</option></select></div>
+          <div><label for="award">Award text contains</label><input id="award" type="search" maxlength="200" placeholder="e.g. GCXE18P102"></div>
+        </div>
+        <p class="help" id="funding-summary" role="status"></p>
+      </section>
       <details class="timeline" open><summary>Publication timeline <span>These results only</span></summary><div id="timeline" aria-label="Records by publication year"></div></details>
       <div class="record-layout"><div id="results" class="record-list"></div><aside id="detail" class="detail" aria-label="Selected research record"><p>Select a record to inspect its evidence.</p></aside></div>
     </section>

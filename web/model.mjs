@@ -18,12 +18,43 @@ export function normalize(raw, topics = []) {
     publisher: text(raw.publisher), journal: text(raw['container-title']?.[0]), type: text(raw.type).replaceAll('-', ' '),
     published: dateParts(raw.published) || dateParts(raw['published-online']) || dateParts(raw['published-print']),
     citations: Number.isInteger(raw['is-referenced-by-count']) ? raw['is-referenced-by-count'] : null,
-    funders: (raw.funder || []).map(f => ({name: text(f.name), awards: (f.award || []).map(text), doi: doi(f.DOI)})),
+    funders: (raw.funder || []).map(normalizeFunder).filter(f => f.name || f.key || f.awards.length),
     deposited: raw.deposited?.['date-time'] || dateParts(raw.deposited), indexed: raw.indexed?.['date-time'] || dateParts(raw.indexed),
     affiliations: [...new Set((raw.author||[]).flatMap(a=>(a.affiliation||[]).map(x=>text([x.name,...(x.place||[])].filter(Boolean).join(' ')))).filter(Boolean))],
     relations, updates, topics, raw
   };
 }
+function normalizeFunder(entry) {
+  const name = text(entry.name);
+  const ids = Array.isArray(entry.id) ? entry.id : [];
+  const funderDoi = doi(entry.DOI) || doi(ids.find(id => id['id-type'] === 'DOI')?.id);
+  const ror = text(ids.find(id => id['id-type'] === 'ROR')?.id).toLowerCase().replace(/\/$/, '');
+  const identifier = funderDoi || (/^https:\/\/ror\.org\/0[a-z0-9]{8}$/.test(ror) ? ror : '');
+  const key = identifier || (name ? 'name:' + name.toLowerCase().replace(/\s+/g, ' ') : '');
+  return {name, awards: [...new Set((entry.award || []).map(text).filter(Boolean))], doi: funderDoi, key};
+}
+
+export function fundingGroups(records) {
+  const groups = new Map();
+  for (const work of records) {
+    for (const funder of work.funders) {
+      if (!funder.key) continue;
+      if (!groups.has(funder.key)) groups.set(funder.key, {key: funder.key, name: funder.name || funder.key, works: new Set()});
+      groups.get(funder.key).works.add(work.id);
+    }
+  }
+  return [...groups.values()].map(group => ({key: group.key, name: group.name, count: group.works.size}))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+}
+
+export function fundingMatches(record, key = '', award = '') {
+  const term = award.trim().toLowerCase();
+  if (key === 'missing') return !record.funders.length && !term;
+  if (!key && !term) return true;
+  return record.funders.some(funder => (!key || funder.key === key) &&
+    (!term || funder.awards.some(value => value.toLowerCase().includes(term))));
+}
+
 export function filterRecords(records, {query = '', topic = '', type = '', from = '', until = '', sort = 'newest', institution = null} = {}) {
   const q = query.toLocaleLowerCase();
   const matching = records.filter(r => (!q || [r.title, r.id, r.publisher, r.journal, ...r.authors, ...r.funders.map(f => f.name)].join(' ').toLocaleLowerCase().includes(q)) &&
@@ -51,10 +82,10 @@ export function searchURL({query, mode = 'topic', from = '', until = '', affilia
 export function citation(record) {
   return `${record.authors.join('; ') || 'Author not supplied'}. (${record.published || 'Date not supplied'}). ${record.title}. ${record.journal || record.publisher || 'Publication not supplied'}. https://doi.org/${record.id}`;
 }
-export function csv(records) {
+export function csv(records, capturedAt = '') {
   const cell = value => '"' + String(value ?? '').replace(/^[=+@-]/, "'$&").replaceAll('"', '""') + '"';
-  const header = ['DOI', 'Title', 'Authors', 'Published', 'Publisher', 'Journal', 'Crossref cited-by', 'Funders', 'Recorded update links'];
-  return [header, ...records.map(r => [r.id, r.title, r.authors.join('; '), r.published, r.publisher, r.journal, r.citations ?? '', r.funders.map(f => f.name).join('; '), r.updates.map(u => `${u.kind}: ${u.id}`).join('; ')])].map(row => row.map(cell).join(',')).join('\r\n');
+  const header = ['DOI', 'Title', 'Authors', 'Published', 'Publisher', 'Journal', 'Crossref cited-by', 'Funders', 'Recorded update links', 'Funding entries (JSON)', 'Capture (UTC)'];
+  return [header, ...records.map(r => [r.id, r.title, r.authors.join('; '), r.published, r.publisher, r.journal, r.citations ?? '', r.funders.map(f => f.name).join('; '), r.updates.map(u => `${u.kind}: ${u.id}`).join('; '), JSON.stringify(r.funders.map(f => ({name: f.name, identifier: f.key.startsWith('name:') ? '' : f.key, awards: f.awards}))), capturedAt])].map(row => row.map(cell).join(',')).join('\r\n');
 }
 export function compareRecord(record, previousRecords) {
   if (!previousRecords) return {status: 'baseline'};

@@ -5,6 +5,7 @@ A public browser application at **https://coolcode.ca/researchledger/** for find
 <!-- coolcode:guide -->
 Start with the saved wildfire, water or open-government collection, then inspect a paper's authors, funding and recorded update links. Search Crossref by topic, title, author or DOI for other work; export a CSV or save a timestamped receipt. Missing funding or correction metadata means unknown, and citation counts are incomplete—not a measure of quality.
 Filter by recorded author affiliation for Dalhousie, Saint Mary’s Halifax, UBC or SFU; keep private saved searches and subscribe to the institution’s weekly sample RSS. Missing affiliation metadata remains unknown.
+Choose a recorded funder, then enter award text to find works with both on the same entry. Each work DOI counts once per funder. Funding amounts and undisclosed support remain unknown.
 <!-- /coolcode:guide -->
 
 ## What works
@@ -15,6 +16,12 @@ Filter by recorded author affiliation for Dalhousie, Saint Mary’s Halifax, UBC
 - Evidence detail: authors, publisher, publication date, journal, cited-by count, funding organizations and awards, directional update/relation links, deposit/index/capture dates.
 - Citation copy, CSV export and JSON evidence receipts that retain the capture time, source query and original selected metadata.
 - Weekly retained snapshots with citation-count and bibliographic-field comparison against the immediately preceding capture. The first real capture is explicitly a baseline, never invented historical evidence.
+
+## Funding records
+
+The [funding guide](https://coolcode.ca/researchledger/funding-records/) follows a freshwater paper with two deposited award identifiers for Environment and Climate Change Canada. Funding filters apply to the current saved capture or live results after topic, affiliation and text filtering. Options display distinct works per funder and keep name-only groups separate from identified funders. Award text matches a case-insensitive substring on a funding entry from the chosen group. The CSV retains funder-to-award associations in its funding entries column. Fields come from the Crossref work deposit and cannot establish grant amounts.
+
+The [funding coverage JSON](https://coolcode.ca/researchledger/data/funding-coverage.json) reports the capturedAt timestamp from the latest retained capture and counts distinct work DOIs in workCount, worksWithFunding and worksWithAwardText. The build regenerates those measurements offline.
 
 ## Sources and interpretation
 
