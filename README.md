@@ -6,6 +6,7 @@ A public browser application at **https://coolcode.ca/researchledger/** for find
 Start with the saved wildfire, water or open-government collection, then inspect a paper's authors, funding and recorded update links. Search Crossref by topic, title, author or DOI for other work; export a CSV or save a timestamped receipt. Missing funding or correction metadata means unknown, and citation counts are incomplete—not a measure of quality.
 Filter by recorded author affiliation for Dalhousie, Saint Mary’s Halifax, UBC or SFU; keep private saved searches and subscribe to the institution’s weekly sample RSS. Missing affiliation metadata remains unknown.
 Choose a recorded funder, then enter award text to find works with both on the same entry. Each work DOI counts once per funder. Funding amounts and undisclosed support remain unknown.
+Open a paper from the results to check its DOI in OpenAlex. Where available, follow the reported open location and see its version, host and licence. The five worked examples retain their own check date.
 <!-- /coolcode:guide -->
 
 ## What works
@@ -22,6 +23,14 @@ Choose a recorded funder, then enter award text to find works with both on the s
 The [funding guide](https://coolcode.ca/researchledger/funding-records/) follows a freshwater paper with two deposited award identifiers for Environment and Climate Change Canada. Funding filters apply to the current saved capture or live results after topic, affiliation and text filtering. Options display distinct works per funder and keep name-only groups separate from identified funders. Award text matches a case-insensitive substring on a funding entry from the chosen group. The CSV retains funder-to-award associations in its funding entries column. Fields come from the Crossref work deposit and cannot establish grant amounts.
 
 The [funding coverage JSON](https://coolcode.ca/researchledger/data/funding-coverage.json) reports the capturedAt timestamp from the latest retained capture and counts distinct work DOIs in workCount, worksWithFunding and worksWithAwardText. The build regenerates those measurements offline.
+
+## Open copies by DOI
+
+The [worked open-copy guide](https://coolcode.ca/researchledger/open-copies/) follows five research DOIs from retained Crossref samples. Its JSON snapshot records each OpenAlex DOI check independently of the Crossref capture date. OpenAlex draws much of its open-access information from Unpaywall and links the best open location when available. An absent location, a DOI without a match, and a temporary source failure are distinct outcomes. Only an exact DOI with an explicitly open work and location and a usable HTTPS link can produce an open-copy result. A missing licence leaves reuse terms unknown.
+
+Select a record to see its saved example check where available. Press Check OpenAlex to send that DOI directly to the [OpenAlex API](https://help.openalex.org/data/works/open-access/). Recent successful or unlisted responses are reused for 15 minutes in the tab. No visitor lookup is saved to the public file. The [authentication guidance](https://help.openalex.org/api/authentication/) permits basic queries without a key or contact address. No article text or PDFs are archived.
+
+Configure the list of retained example DOIs in `openCopyExamples` in `web/config.json`, then run `python3 scripts/open_copies.py` with Node installed. This collector and the browser use the same location-validation code. The weekly workflow refreshes the Crossref sample and these DOI checks before the tests, build, data commit and Pages deployment. A failed provider response keeps the prior deployed snapshot. The offline build reads the committed files.
 
 ## Sources and interpretation
 

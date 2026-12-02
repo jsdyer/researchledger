@@ -1,7 +1,7 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Search research papers by funder and award, inspect recorded updates, and trace dated Crossref metadata.",
+  "description": "Trace research papers by funder and award, inspect updates, and find open copies by exact DOI.",
   "category": "explorers",
   "tags": [
     "research",
@@ -17,13 +17,17 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Crossref live search and weekly saved samples from three Canadian topic queries and four university affiliation queries.",
+    "detail": "Crossref live search and weekly Canadian research samples, plus exact-DOI open-location metadata from OpenAlex.",
     "cadence": "Weekly"
   },
   "use_cases": [
     {
       "path": "funding-records/",
       "title": "Trace a research funder and award in Crossref"
+    },
+    {
+      "path": "open-copies/",
+      "title": "Find an open copy of a research paper by DOI"
     }
   ]
 }

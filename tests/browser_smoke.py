@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -21,7 +22,7 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch()
+                browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
                 page=browser.new_page(viewport={'width':1440,'height':1100})
                 errors=[]; page.on('pageerror',lambda error:errors.append(str(error)))
                 page.goto(f'http://127.0.0.1:{server.server_port}/researchledger/')
@@ -87,6 +88,39 @@ def main():
                 page.set_viewport_size({'width':390,'height':844})
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
+                guide=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844}).new_page()
+                base=f'http://127.0.0.1:{server.server_port}/researchledger/'
+                guide.goto(base+'open-copies/')
+                assert guide.locator('article').count()>0
+                assert guide.get_by_role('link',name='OpenAlex record').count()>0
+                assert guide.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                checked=json.loads((ROOT/'web/data/open-copies.json').read_text())
+                doi=next(iter(checked['records']))
+                page.goto(base+'?paper='+doi)
+                # Stable configuration DOIs may rotate out of the current Crossref sample.
+                if any(r['work']['DOI']==doi for r in records):
+                    expect(page.locator('#filter')).to_have_value(doi)
+                    expect(page.locator('.open-copy')).to_contain_text('Saved check '+checked['checkedAt'][:10])
+                page.locator('#live-mode').click()
+                page.locator('#search-query').fill('fixture research')
+                page.locator('#search-submit').click()
+                expect(page.locator('#detail')).to_contain_text('Fixture record')
+                requests=[]
+                response={'doi':'https://doi.org/10.1234/test','id':'https://openalex.org/W123',
+                          'open_access':{'is_oa':True},'best_oa_location':{'is_oa':True,'version':'acceptedVersion',
+                          'source':{'display_name':'Public repository'},'landing_page_url':'https://repo.example/item'}}
+                def lookup(route):
+                    requests.append(route.request.url)
+                    route.fulfill(status=200,content_type='application/json',body=json.dumps(response))
+                page.route('https://api.openalex.org/**',lookup)
+                expect(page.locator('.open-copy')).to_contain_text('Checking sends this DOI')
+                page.get_by_role('button',name='Check OpenAlex').click()
+                expect(page.locator('.open-copy')).to_contain_text('Accepted manuscript')
+                expect(page.locator('.open-copy')).to_contain_text('Licence unreported')
+                expect(page.get_by_role('link',name='Open landing page')).to_have_attribute('href','https://repo.example/item')
+                page.get_by_role('button',name='Check OpenAlex').click()
+                expect(page.locator('.open-copy')).to_contain_text('Reused this tab')
+                assert len(requests)==1 and '/10.1234/test?' in requests[0]
                 assert not errors,errors
                 browser.close()
             print('Browser checks passed: saved collection, filtering, receipt/CSV, live query, safe text and mobile layout')

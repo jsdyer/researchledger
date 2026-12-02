@@ -20,3 +20,7 @@
 .funding-guide td, .funding-guide th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .funding-guide li { margin-bottom: 10px; }
 @media (max-width: 700px) { .funding-fields { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+.open-copy, .copy-examples { overflow-wrap: anywhere; }
+.copy-examples article { padding: 1rem 0; border-top: 1px solid var(--line); }
+.open-copy .help { margin-top: .5rem; }

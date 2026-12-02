@@ -1,0 +1,69 @@
+{
+  "checkedAt": "2026-12-02T09:03:28Z",
+  "count": 5,
+  "records": {
+    "10.3390/fire8110441": {
+      "doi": "10.3390/fire8110441",
+      "title": "Using Air Quality Alerts to Estimate Population-Based Wildfire Smoke Exposure from the 2023 Canadian Wildfire Season",
+      "status": "listed",
+      "source": "https://openalex.org/W4416171589",
+      "providerUpdated": "2026-11-22T12:46:00.618207",
+      "landing": "https://doi.org/10.3390/fire8110441",
+      "pdf": "https://www.mdpi.com/2571-6255/8/11/441/pdf?version=1763029299",
+      "venue": "Fire",
+      "organization": "Multidisciplinary Digital Publishing Institute",
+      "host": "www.mdpi.com",
+      "version": "publishedVersion",
+      "license": "cc-by"
+    },
+    "10.1088/2752-5309/ad1fd6": {
+      "doi": "10.1088/2752-5309/ad1fd6",
+      "title": "Using low-cost air quality sensors to estimate wildfire smoke infiltration into childcare facilities in British Columbia, Canada",
+      "status": "listed",
+      "source": "https://openalex.org/W4391477619",
+      "providerUpdated": "2026-11-27T09:11:17.138145",
+      "landing": "https://doi.org/10.1088/2752-5309/ad1fd6",
+      "pdf": "",
+      "venue": "Environmental Research Health",
+      "organization": "IOP Publishing",
+      "host": "doi.org",
+      "version": "publishedVersion",
+      "license": "cc-by"
+    },
+    "10.1016/j.scitotenv.2020.138506": {
+      "doi": "10.1016/j.scitotenv.2020.138506",
+      "title": "Health impact analysis of PM2.5 from wildfire smoke in Canada (2013–2015, 2017–2018)",
+      "status": "listed",
+      "source": "https://openalex.org/W3015573661",
+      "providerUpdated": "2026-11-26T09:34:50.682384",
+      "landing": "https://doi.org/10.1016/j.scitotenv.2020.138506",
+      "pdf": "https://www.sciencedirect.com/science/article/pii/S0048969720320192/pdf",
+      "venue": "The Science of The Total Environment",
+      "organization": "Elsevier BV",
+      "host": "www.sciencedirect.com",
+      "version": "publishedVersion",
+      "license": "cc-by"
+    },
+    "10.1016/j.envint.2026.110185": {
+      "doi": "10.1016/j.envint.2026.110185",
+      "title": "Heatwaves and PM2.5 from wildfire smoke, non-wildfire sources, and all sources in relation to preterm birth: a nationwide cohort study in Canada",
+      "status": "listed",
+      "source": "https://openalex.org/W7134193249",
+      "providerUpdated": "2026-11-29T10:15:13.290424",
+      "landing": "https://doi.org/10.1016/j.envint.2026.110185",
+      "pdf": "",
+      "venue": "Environment International",
+      "organization": "Elsevier BV",
+      "host": "doi.org",
+      "version": "publishedVersion",
+      "license": "cc-by-nc-nd"
+    },
+    "10.1016/j.ecolmodel.2025.111458": {
+      "doi": "10.1016/j.ecolmodel.2025.111458",
+      "title": "Modelling sediment diagenesis processes in a freshwater ecosystem experiencing transient external phosphorus and iron loading",
+      "status": "unlisted",
+      "source": "https://openalex.org/W7117369850",
+      "providerUpdated": "2026-11-22T12:46:00.618207"
+    }
+  }
+}

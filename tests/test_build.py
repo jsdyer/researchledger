@@ -86,7 +86,11 @@ class BuildTests(unittest.TestCase):
         self.assertIn(f'{stats["workCount"]} distinct works', guide)
         entries = ElementTree.parse(output / "sitemap.xml").findall(".//{*}loc")
         self.assertEqual([entry.text for entry in entries], [
-            "https://coolcode.ca/researchledger/", "https://coolcode.ca/researchledger/funding-records/"])
+            "https://coolcode.ca/researchledger/", "https://coolcode.ca/researchledger/funding-records/",
+            "https://coolcode.ca/researchledger/open-copies/"])
+        guide=(output/"open-copies/index.html").read_text()
+        self.assertIn("Inspect this DOI in Research Ledger",guide)
+        self.assertNotIn("{{",guide)
 
     def test_browser_access_is_explicit(self):
         self.edit(access="install")

@@ -37,7 +37,9 @@ jobs:
       - name: Capture the Crossref sample
         id: collect
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.refresh == true || hashFiles('web/data/institution-coverage.json') == '')
-        run: python3 scripts/collect.py
+        run: |
+          python3 scripts/collect.py
+          python3 scripts/open_copies.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -67,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/data/ledger.json web/data/institution-coverage.json
+          git add web/data/ledger.json web/data/institution-coverage.json web/data/open-copies.json
           if ! git diff --cached --quiet; then
             git commit -m "data: retain weekly Crossref research capture"
             git push origin HEAD:main

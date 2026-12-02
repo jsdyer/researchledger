@@ -2,6 +2,7 @@
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
 from funding import generate as generate_funding
+from open_copies import generate as generate_open_copies
 from rss import generate as generate_rss
 import json
 from pathlib import Path
@@ -79,7 +80,8 @@ def build(root=ROOT):
         (stage / ".nojekyll").touch()
         generate_rss(root,stage)
         generate_funding(stage)
-        pages = [tool["url"], tool["url"] + "funding-records/"]
+        generate_open_copies(stage)
+        pages = [tool["url"], *(tool["url"] + case["path"] for case in tool.get("use_cases", []))]
         entries = "".join(f"<url><loc>https://coolcode.ca{path}</loc></url>\n" for path in pages)
         (stage / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
