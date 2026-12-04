@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {normalize,doi,dateParts,filterRecords,searchURL,citation,csv,compareRecord,histogram,fundingGroups,fundingMatches} from '../web/model.mjs';
+import {connections,normalize,doi,dateParts,filterRecords,searchURL,citation,csv,compareRecord,histogram,fundingGroups,fundingMatches} from '../web/model.mjs';
 const raw={DOI:'10.1234/Example',title:['Research <i>record</i>'],author:[{given:'A',family:'Researcher'}],publisher:'Publisher',published:{'date-parts':[[2020,2]]},'is-referenced-by-count':4,funder:[{name:'Funding Council',award:['123']}],'update-to':[{DOI:'10.1234/previous',type:'correction',updated:{'date-parts':[[2021,1,3]]}}]};
 test('normalizes identifiers, partial dates, funding and directional update metadata',()=>{const r=normalize(raw,['water']);assert.equal(r.id,'10.1234/example');assert.equal(r.title,'Research record');assert.equal(r.published,'2020-02');assert.deepEqual(r.funders[0].awards,['123']);assert.equal(r.updates[0].kind,'correction');assert.equal(r.updates[0].id,'10.1234/previous');assert.equal(r.citations,4);assert.equal(doi('https://doi.org/10.1234/TEST'),'10.1234/test');assert.equal(doi('javascript:alert(1)'),'');assert.equal(dateParts({}),'');});
 test('missing metadata is preserved as unknown, distinct from zero citations',()=>{const r=normalize({DOI:'10.1234/x'});assert.equal(r.citations,null);assert.deepEqual(r.updates,[]);assert.equal(r.published,'');assert.equal(normalize({...raw,'is-referenced-by-count':0}).citations,0);});
@@ -34,4 +34,16 @@ test('funding groups count distinct works and keep DOI, ROR and name-only identi
   assert.ok(fundingMatches(blank, 'missing'));
   assert.equal(fundingMatches(work, 'missing'), false);
   assert.match(csv([work]), /""identifier"":""10.13039\/1234"",""awards"":\[""A-01""\]/);
+});
+
+test('suggestions explain shared evidence and keep awards scoped to their funder',()=>{
+  const work=(id,data={})=>normalize({DOI:'10.1234/'+id,...data});
+  const seed=normalize(raw);
+  const matches=connections(seed,[seed,work('unrelated'),work('previous'),
+    work('author',{author:raw.author}),work('grant',{funder:raw.funder}),
+    work('other',{funder:[{name:'Other',award:['123']}]})]);
+  assert.deepEqual(matches.map(m=>m.record.id),['10.1234/grant','10.1234/previous','10.1234/author']);
+  assert.match(matches[0].reason,/Funding Council · 123/);
+  assert.match(matches[1].reason,/Linked DOI/);
+  assert.match(matches[2].reason,/Matching author name/);
 });

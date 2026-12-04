@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
+from discovery import generate as generate_discovery
 from funding import generate as generate_funding
 from open_copies import generate as generate_open_copies
 from rss import generate as generate_rss
@@ -81,6 +82,7 @@ def build(root=ROOT):
         generate_rss(root,stage)
         generate_funding(stage)
         generate_open_copies(stage)
+        generate_discovery(stage, reporting["{{VISIT_COUNTER}}"] if on_coolcode else "")
         pages = [tool["url"], *(tool["url"] + case["path"] for case in tool.get("use_cases", []))]
         entries = "".join(f"<url><loc>https://coolcode.ca{path}</loc></url>\n" for path in pages)
         (stage / "sitemap.xml").write_text(

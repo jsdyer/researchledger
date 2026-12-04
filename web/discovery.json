@@ -1,0 +1,19 @@
+{
+  "themes": [
+    ["smoke","Wildfire smoke","How do researchers measure exposure?","wildfire smoke","wildfire-smoke"],
+    ["salmon","Salmon and fish","What can tagging and stream surveys tell us?","salmon","fisheries","acoustic telemetry"],
+    ["ai","Artificial intelligence","Where are researchers testing language models?","chatgpt","artificial intelligence","language model","llm-powered"],
+    ["sleep","Sleep","How do researchers study sleep and the brain?","sleep"],
+    ["batteries","Better batteries","Which materials are researchers testing?","battery","batteries","lithium"],
+    ["open-data","Open government","Who uses public data and what gets in the way?","open data","open government"],
+    ["water","Fresh water","How are freshwater ecosystems changing?","freshwater","lake","stream habitat"],
+    ["housing","Housing","What makes a community feel like home?","housing","homeless"],
+    ["virtual","Virtual reality","How do researchers use virtual environments?","virtual reality","vr for"],
+    ["robots","Robots","Where do people encounter robots in daily life?","robot"],
+    ["climate","Climate change","What changes are researchers measuring?","climate change","greenhouse gas"],
+    ["mental-health","Mental health","Who gets access to care?","mental health"],
+    ["indigenous","Indigenous research","How do papers describe knowledge and participation?","indigenous"],
+    ["coast","Coasts and oceans","How do researchers study life near the coast?","coast","ocean","marine "]
+  ],
+  "live": ["Halifax harbour underwater noise","Fraser River salmon migration","Canadian broadband affordability","Aurora borealis citizen science","Arctic permafrost roads","Canadian public transit reliability"]
+}

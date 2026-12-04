@@ -1,7 +1,7 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Find a research paper by title, author or DOI. See who funded it, check for corrections and look for a free copy. Try a saved Canadian study.",
+  "description": "Browse Canadian research by topic or university. Follow shared awards and related papers, check for corrections and open copies, or search Crossref by title, author or DOI.",
   "category": "explorers",
   "tags": [
     "research",
@@ -28,6 +28,10 @@
     {
       "path": "open-copies/",
       "title": "Find an open copy of a research paper by DOI"
+    },
+    {
+      "path": "browse/",
+      "title": "Browse Canadian research by topic, evidence and university"
     }
   ]
 }

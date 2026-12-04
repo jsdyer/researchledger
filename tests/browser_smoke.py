@@ -28,6 +28,34 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/researchledger/')
                 expect(page.locator('#record-count')).to_have_text(str(len(records)))
                 expect(page.locator('#detail')).to_contain_text('Capture comparison')
+                page.wait_for_selector('.group-link')
+                base=page.url
+                assert page.evaluate("""() => [...document.querySelectorAll('.group-link')].every(a=>{
+                    a.click();
+                    return document.querySelectorAll('.record').length===Number(a.querySelector('strong').textContent)
+                      && document.activeElement.id==='matches';
+                })""")
+                page.goto(base+'browse/')
+                page.locator('.browse-link').first.click()
+                expect(page.locator('#matches')).to_be_focused()
+                expect(page.locator('.record.active')).to_have_count(1)
+                page.locator('#reset-view').click()
+                expect(page.locator('#record-count')).to_have_text(str(len(records)))
+                page.locator('#surprise').click()
+                first=page.locator('.record.active').get_attribute('data-doi')
+                page.locator('#surprise').click()
+                assert page.locator('.record.active').get_attribute('data-doi')!=first
+                page.locator('#example').click()
+                if not page.locator('.related-paper').count():
+                    page.locator('#reset-view').click()
+                    for row in page.locator('.record').all():
+                        row.click()
+                        if page.locator('.related-paper').count(): break
+                next_title=page.locator('.related-paper span').first.inner_text()
+                assert page.locator('.related-paper small').first.inner_text()
+                page.locator('.related-paper').first.click()
+                expect(page.locator('#detail h2')).to_have_text(next_title)
+                page.goto(base)
                 for width in (390,1440):
                     page.set_viewport_size({'width':width,'height':844})
                     page.locator('#find-paper').click()
@@ -53,7 +81,11 @@ def main():
                 page.get_by_role('link', name='open that award search').click()
                 expect(page.locator('#funder')).to_have_value(source_funder)
                 expect(page.locator('#record-count')).to_have_text(str(sum(funder_matches(r, 'GCXE18P102') for r in records)))
-                page.locator('#award').fill('')
+                if sum(funder_matches(r) for r in records)>1:
+                    page.locator(f'.more-funder[data-funder="{source_funder}"]').first.click()
+                    expect(page.locator('#award')).to_have_value('')
+                else:
+                    page.locator('#award').fill('')
                 expect(page.locator('#record-count')).to_have_text(str(sum(funder_matches(r) for r in records)))
                 page.locator('#funder').select_option('missing')
                 expect(page.locator('#award')).to_be_disabled()
@@ -80,6 +112,14 @@ def main():
                 page.screenshot(path=str(screenshots/'desktop.png'),full_page=True)
                 fixture={'status':'ok','message':{'items':[{'DOI':'10.1234/test','title':['<img src=x onerror="alert(1)"> Fixture record'],'author':[{'given':'Test','family':'Researcher'}],'published':{'date-parts':[[2024,3]]},'is-referenced-by-count':0}],'total-results':1}}
                 page.route('https://api.crossref.org/**',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps(fixture)))
+                page.locator('#discover summary').click()
+                with page.expect_request('https://api.crossref.org/**') as sent:
+                    page.locator('#live-examples button').first.click()
+                from urllib.parse import parse_qs,urlsplit
+                assert parse_qs(urlsplit(sent.value.url).query)['query']==[page.locator('#search-query').input_value()]
+                expect(page.locator('#results')).to_contain_text('Fixture record')
+                page.reload()
+                expect(page.locator('#record-count')).to_have_text(str(len(records)))
                 page.locator('#live-mode').click(); page.locator('#search-query').fill('fixture research'); page.locator('#search-submit').click()
                 expect(page.locator('#results')).to_contain_text('Fixture record')
                 assert page.locator('#results img').count()==0

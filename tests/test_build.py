@@ -87,7 +87,18 @@ class BuildTests(unittest.TestCase):
         entries = ElementTree.parse(output / "sitemap.xml").findall(".//{*}loc")
         self.assertEqual([entry.text for entry in entries], [
             "https://coolcode.ca/researchledger/", "https://coolcode.ca/researchledger/funding-records/",
-            "https://coolcode.ca/researchledger/open-copies/"])
+            "https://coolcode.ca/researchledger/open-copies/", "https://coolcode.ca/researchledger/browse/"])
+        index=json.loads((output/"data/discovery.json").read_text())
+        self.assertEqual(index["capturedAt"],latest["capturedAt"])
+        directory=(output/"browse/index.html").read_text()
+        self.assertIn('rel="canonical" href="https://coolcode.ca/researchledger/browse/"',directory)
+        self.assertIn('../?paper=',directory)
+        ids={r["work"]["DOI"].lower() for r in latest["records"]}
+        self.assertTrue(index["groups"])
+        for group in index["groups"]:
+            self.assertTrue(group["ids"])
+            self.assertTrue(set(group["ids"]) <= ids)
+            self.assertIn('../#explore='+group["id"]+'"',directory)
         guide=(output/"open-copies/index.html").read_text()
         self.assertIn("Inspect this DOI in Research Ledger",guide)
         self.assertNotIn("{{",guide)

@@ -102,3 +102,34 @@ export function histogram(records) {
 
 export function institutionMatch(record,institution){return (record.affiliations||[]).some(value=>{const text=value.toLocaleLowerCase().replaceAll('’',"'");return institution.aliases.some(alias=>text.includes(alias))&&(!institution.context||institution.context.some(word=>text.includes(word)));});}
 export function validateSavedSearches(raw){if(!Array.isArray(raw))return [];return raw.slice(0,40).filter(x=>x&&typeof x.query==='string'&&x.query.trim()&&x.query.length<=300&&['topic','title','author','doi'].includes(x.mode)&&typeof x.from==='string'&&typeof x.until==='string').map(x=>({query:x.query,mode:x.mode,from:x.from.slice(0,10),until:x.until.slice(0,10),institution:typeof x.institution==='string'?x.institution.slice(0,30):''}));}
+
+// Each suggestion must carry a visible, checkable reason. Author strings are
+// name matches only. Awards are scoped to their deposited funder group.
+export function connections(paper, records, limit=4) {
+  const names=new Set(paper.authors);
+  const funders=new Map();
+  for(const f of paper.funders)if(f.key){
+    if(!funders.has(f.key))funders.set(f.key,new Set());
+    for(const award of f.awards)if(award.trim())funders.get(f.key).add(award.trim());
+  }
+  const candidates=[];
+  for(const other of records){
+    if(other.id===paper.id)continue;
+    const reasons=[];
+    for(const f of other.funders){
+      const awards=funders.get(f.key);
+      if(!awards)continue;
+      const award=f.awards.find(a=>awards.has(a.trim()));
+      const label=f.name||f.key;
+      reasons.push(award?[0,'Same recorded award · '+label+' · '+award]:[3,'Same recorded funder · '+label]);
+    }
+    const author=other.authors.find(a=>names.has(a));
+    if(author)reasons.push([2,'Matching author name · '+author]);
+    if(other.journal&&other.journal===paper.journal)reasons.push([4,'Same publication · '+paper.journal]);
+    if([...paper.updates,...paper.relations].some(u=>doi(u.id)===other.id)||
+       [...other.updates,...other.relations].some(u=>doi(u.id)===paper.id))reasons.push([1,'Linked DOI in Crossref metadata']);
+    reasons.sort((a,b)=>a[0]-b[0]);
+    if(reasons.length)candidates.push({record:other,rank:reasons[0][0],reason:reasons[0][1]});
+  }
+  return candidates.sort((a,b)=>a.rank-b.rank||b.record.published.localeCompare(a.record.published)||a.record.id.localeCompare(b.record.id)).slice(0,limit);
+}

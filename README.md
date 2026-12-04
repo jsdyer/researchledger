@@ -3,11 +3,18 @@
 A public browser application at **https://coolcode.ca/researchledger/** for finding the research behind a claim. It searches Crossref and retains dated, Canadian-topic metadata samples. No API key or visitor account is required.
 
 <!-- coolcode:guide -->
-Open the saved example to see a paper, its reported funders and an award number. For your own question, choose Find a paper in Crossref. Search by topic, title, author or DOI (the paper’s identifier). Select a result to check for a correction, look for a free copy or save a citation. A missing entry leaves the funding or correction history unknown. Citation counts are incomplete.
-Filter by recorded author affiliation for Dalhousie, Saint Mary’s Halifax, UBC or SFU; keep private saved searches and subscribe to the institution’s weekly sample RSS. Missing affiliation metadata remains unknown.
-Choose a recorded funder, then enter award text to find works with both on the same entry. Each work DOI counts once per funder. Funding amounts and undisclosed support remain unknown.
-Open a paper from the results to check its DOI in OpenAlex. Where available, follow the reported open location and see its version, host and licence. The five worked examples retain their own check date.
+Pick salmon, wildfire smoke or another topic to open real papers from the latest weekly sample. Try Surprise me for a single paper, or browse by university, funding award or recorded update. Each count covers this sample only.
+Open a paper and follow a suggested title to see what it shares with the first one. A matching name can refer to different people. Check the DOI at the publisher, trace a reported award or ask OpenAlex for an open copy.
+The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Only a live search sends those terms to Crossref.
 <!-- /coolcode:guide -->
+
+## Explore without typing
+
+The [reading list](https://coolcode.ca/researchledger/browse/) links directly to papers and nonempty groups such as [salmon](https://coolcode.ca/researchledger/#explore=salmon), [funding awards](https://coolcode.ca/researchledger/#explore=awards) and [Dalhousie](https://coolcode.ca/researchledger/#explore=campus-dal). Explore links always use the latest sample. Counts overlap. A DOI outside the latest sample opens a prefilled lookup that still needs a click.
+
+Edit `web/discovery.json` to change topic shortcuts (stable ID, label, reading prompt, then case-insensitive title fragments) or suggested live searches. The offline build and weekly deployment regenerate the directory and its DOI groups from the same capture. Empty groups disappear. Broad fragments can include tangential papers.
+
+Surprise me draws without replacement in this tab from the latest capture. Random match respects current filters. Suggestions use the full selected capture or returned live results. They prioritize shared award text under the same funder, deposited DOI links, matching author names, shared funders and journal titles. Opening a suggestion clears filters. These are ways to find another paper. They establish neither authorship identity nor agreement between studies.
 
 ## What works
 

@@ -1,9 +1,10 @@
-import {normalize, filterRecords, fundingGroups, fundingMatches, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
+import {connections,normalize, filterRecords, fundingGroups, fundingMatches, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
 import {openPanel} from './open-copies.mjs';
 import {doi} from './open-model.mjs';
 const $ = id => document.getElementById(id);
 const state = {ledger: null, mode: 'saved', capture: 0, topic: '', records: [], visible: [], selected: '', liveAt: '', liveURL: '', busy: false};
 let config={institutions:[],maxSavedSearches:40};let savedSearches=[];const savedKey='coolcode:researchledger:searches:v1';
+let group=null,groups=[],picks=[];
 const cache = new Map(); // Tab memory only; no persistent queries or visitor identifiers.
 let nextRequestAt = 0;
 let viewGeneration = 0;
@@ -25,7 +26,12 @@ function setSaved() {
   $('history-note').textContent = state.ledger.captures[state.capture + 1] ? `Compared with ${datetime(state.ledger.captures[state.capture + 1].capturedAt)}. Search sample membership can change.` : 'This is the earliest retained capture. It establishes a baseline; no earlier comparison is available.';
   render();
 }
+function leaveGroup(){
+  if(group && location.hash==='#explore='+group.id)history.replaceState(null,'',location.pathname);
+  group=null;
+}
 function setMode(mode, selected = '') {
+  leaveGroup();
   viewGeneration++; if (activeRequest) activeRequest.abort();
   state.mode = mode; state.funder = ''; $('award').value = '';
   $('saved-controls').hidden = mode !== 'saved'; $('search-form').hidden = mode !== 'live';
@@ -35,7 +41,8 @@ function setMode(mode, selected = '') {
   else { state.records = []; state.liveAt = ''; state.liveURL = ''; render(); status('Enter a search to retrieve up to 40 live matches from Crossref.'); $('search-query').focus(); }
 }
 function render() {
-  const base = filterRecords(state.records, {query:$('filter').value, topic:state.mode === 'saved' ? state.topic : '', sort:$('sort').value,institution:config.institutions.find(i=>i.id===$('institution').value)});
+  const pool=group?state.records.filter(r=>group.members.has(r.id)):state.records;
+  const base = filterRecords(pool, {query:$('filter').value, topic:state.mode === 'saved' ? state.topic : '', sort:$('sort').value,institution:config.institutions.find(i=>i.id===$('institution').value)});
   const groups = fundingGroups(base);
   const selected = state.funder || '';
   const missing = base.filter(work => !work.funders.length).length;
@@ -58,6 +65,16 @@ function render() {
   $('view-title').textContent = state.mode === 'saved' ? ({wildfire:'Wildfire & health',water:'Water & climate',open:'Open government'}[state.topic] || 'A Canadian reading room') : 'Follow your question';
   if (state.mode === 'saved' && capture()) status(`${state.visible.length} of ${state.records.length} records · captured ${datetime(capture().capturedAt)} · search sample, not complete coverage.`);
   if (state.mode === 'live' && state.liveAt) status(`${state.visible.length} of ${state.records.length} live records · captured ${datetime(state.liveAt)}.`);
+  if(group)$('view-title').textContent=group.name;
+  document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('selected',!group&&b.dataset.topic===state.topic));
+  $('scope-note').textContent=(group?group.note+' ':'')+
+    (state.mode==='saved'?'Filter the saved metadata in this selection. ':'Filter the returned Crossref records here. ')+
+    'Text matches a phrase in titles, author names, journal, publisher, funder names or DOI. Award text and affiliations have separate filters. Full article text is outside this search.';
+  const n=state.visible.length;
+  $('match-count').textContent=$('view-title').textContent+' · '+n+' '+(n===1?'paper':'papers');
+  const selectedName=selected&&choices.find(option=>option.value===selected)?.text;
+  $('prompt').textContent=selectedName?'Funding filter · '+selectedName:group?.note||'Select a title to inspect the record and follow related papers.';
+  $('next-paper').disabled=!state.visible.length;
   $('export-csv').disabled = !state.visible.length;
   renderTimeline();
   const results = $('results'); results.replaceChildren();
@@ -109,10 +126,48 @@ function renderDetail(record) {
       item.append(' · ', link(f.doi || f.key, f.doi ? 'https://doi.org/' + f.doi : f.key));
     }
     if (f.awards.length) item.append(' · Award: ' + f.awards.join(', '));
+    const count=state.records.filter(r=>r.funders.some(other=>other.key===f.key)).length;
+    if(f.key && count>1){
+      const more=el('button','See all '+count+' papers with this funder');
+      more.className='more-funder';more.dataset.funder=f.key;
+      more.title='Clear filters and match this funder in the current collection';
+      more.onclick=()=>{
+        clearLocal();state.funder=f.key;state.selected='';
+        history.replaceState(null,'',location.pathname);
+        render();$('results').scrollTop=0;reveal($('matches'));
+      };
+      item.append(more);
+    }
     funders.append(item);
   }
   actions.after(section('Funding in this record', record.funders.length ? [funders] : [el('p','No funding metadata was supplied in this record. This does not establish that the work was unfunded.')]));
   metadata.before(openPanel(record.id,el,link));
+  const follow=section('Where to go next',[]);
+  const related=connections(record,state.records);
+  if(related.length){
+    follow.append(el('p','These links use the full '+(state.mode==='saved'?'selected capture':'returned live set')+'. Opening one clears local filters. Matching names can belong to different people or organizations.'));
+    for(const {record:other,reason} of related){
+      const b=el('button',undefined,'related-paper');
+      b.append(el('small',reason),el('span',other.title));
+      b.onclick=()=>{resetView(other.id);reveal($('detail'));};
+      follow.append(b);
+    }
+  }else follow.append(el('p','No shared award, funder, author name, publication or linked DOI was found in this set.'));
+  const next=el('button','Open another paper from these results');
+  next.disabled=state.visible.length<2;
+  next.onclick=()=>randomPaper(state.visible);
+  follow.append(next);
+  if(state.mode==='saved'){
+    const permalink=el('a','Link to this DOI in Research Ledger');
+    permalink.href='./?paper='+encodeURIComponent(record.id)+'#detail';
+    follow.append(permalink);
+  }
+  follow.id='follow';
+  follow.tabIndex=-1;
+  const jump=el('button','Explore related papers ↓');
+  jump.onclick=()=>reveal(follow);
+  actions.append(jump);
+  metadata.before(follow);
   const updates = [...record.updates, ...record.relations];
   if (updates.length) { const list = el('ul'); for (const u of updates) { const item = el('li'); item.append(document.createTextNode(u.kind.replaceAll('-', ' ') + (u.date ? ` (${u.date})` : '') + ': ')); if (u.idType === 'doi' && /^10\.\d{4,9}\/\S+$/.test(u.id)) item.append(link(u.id,'https://doi.org/' + u.id)); else item.append(document.createTextNode(u.id)); list.append(item); } detail.append(section('Recorded updates & relationships', [list,el('p','These are directional links supplied in metadata. They may point from an update notice to the affected work; they are not a complete correction or retraction check.')])); }
   else detail.append(section('Recorded updates & relationships',[el('p','No update or relationship links were supplied in this record. Check the publisher for current status; this is not confirmation that there have been no corrections or retractions.')]));
@@ -193,8 +248,8 @@ function prepareExample() {
 }
 $('saved-mode').addEventListener('click', () => setMode('saved'));
 $('live-mode').addEventListener('click', () => setMode('live'));
-$('capture').addEventListener('change', () => { state.capture = Number($('capture').value); setSaved(); });
-$('topic-buttons').addEventListener('click', event => { const button = event.target.closest('button[data-topic]'); if (!button) return; state.topic = button.dataset.topic; $('filter').value = ''; document.querySelectorAll('[data-topic]').forEach(b => b.classList.toggle('selected',b===button)); render(); });
+$('capture').addEventListener('change', () => { leaveGroup(); state.capture = Number($('capture').value); setSaved(); });
+$('topic-buttons').addEventListener('click', event => { const button = event.target.closest('button[data-topic]'); if (!button) return; leaveGroup(); state.topic = button.dataset.topic; $('filter').value = ''; document.querySelectorAll('[data-topic]').forEach(b => b.classList.toggle('selected',b===button)); render(); });
 $('funder').addEventListener('change', () => {
   state.funder = $('funder').value;
   if (state.funder === 'missing') $('award').value = '';
@@ -213,6 +268,7 @@ try {
   $('latest-date').textContent = prettyDate(state.ledger.captures[0].capturedAt);
   state.ledger.captures.forEach((c,i) => { const option=el('option',datetime(c.capturedAt)); option.value=i; $('capture').append(option); });
   prepareExample();
+  startDiscovery().catch(()=>{$('discovery-scope').textContent='The shortcuts could not load. Browse titles below or use the collection filters.';});
   // A live search may already be underway while the large saved sample downloads.
   if (state.mode === 'saved') {
     const preset = new URLSearchParams(location.search);
@@ -228,6 +284,7 @@ try {
     } else {
       if (paper) { $('filter').value = paper; state.selected = paper; }
       setSaved();
+      if(paper&&location.hash==='#detail')reveal($('detail'));
     }
   }
 } catch {
@@ -239,4 +296,99 @@ try {
     render();
     status('The saved collection could not load. Search Crossref remains available for live lookups.',true);
   }
+}
+
+function clearLocal(){
+  group=null;state.topic='';state.funder='';
+  for(const id of ['filter','award','institution'])$(id).value='';
+  $('institution-feed').replaceChildren();
+  $('sort').value='newest';
+  document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('selected',!b.dataset.topic));
+}
+function resetView(selected=''){
+  clearLocal();state.selected=selected;render();
+  history.replaceState(null,'',location.pathname);
+}
+function randomPaper(records){
+  const options=records.length>1?records.filter(r=>r.id!==state.selected):records;
+  if(!options.length)return;
+  const record=options[Math.floor(Math.random()*options.length)];
+  state.selected=record.id;
+  render();reveal($('detail'));
+}
+function latest(){
+  clearLocal();state.capture=0;$('capture').value='0';setMode('saved');
+}
+$('reset-view').onclick=()=>{resetView();reveal($('status'));};
+$('next-paper').onclick=()=>randomPaper(state.visible);
+$('surprise').onclick=()=>{
+  history.replaceState(null,'',location.pathname);
+  latest();
+  if(!picks.length)picks=[...state.records];
+  const pool=picks.length>1?picks.filter(r=>r.id!==state.selected):picks;
+  const chosen=pool[Math.floor(Math.random()*pool.length)];
+  if(!chosen)return;
+  picks=picks.filter(r=>r.id!==chosen.id);
+  randomPaper([chosen]);
+};
+function openGroup(id){
+  const choice=groups.find(g=>g.id===id);
+  if(!choice){
+    status('This group is outside the latest saved sample. Try another starting point.');
+    reveal($('discover'));return;
+  }
+  latest();group=choice;
+  if(id==='cited')$('sort').value='citations';
+  state.selected='';render();
+  $('results').scrollTop=0;
+  reveal($('matches'));
+}
+function readFragment(){
+  if(location.hash.startsWith('#explore='))openGroup(location.hash.slice(9));
+  else if(!location.hash && group)latest();
+}
+async function startDiscovery(){
+  const [index,settings]=await Promise.all(['./data/discovery.json','./discovery.json'].map(async path=>{
+    const response=await fetch(path);if(!response.ok)throw Error('Discovery unavailable');return response.json();
+  }));
+  const latestCapture=state.ledger.captures[0];
+  if(index.capturedAt!==latestCapture.capturedAt)throw Error('Capture changed');
+  const ids=new Set(latestCapture.records.map(r=>doi(r.work.DOI)));
+  groups=index.groups.map(g=>({...g,members:new Set(g.ids.filter(id=>ids.has(id)))})).filter(g=>g.members.size);
+  $('discovery-scope').textContent=ids.size.toLocaleString()+' saved works · '+prettyDate(index.capturedAt)+'. Choose a topic, clue or university. Counts overlap and cover this sample only.';
+  $('surprise').disabled=!ids.size;
+  for(const category of new Set(groups.map(g=>g.category))){
+    const block=el('div',undefined,'group-block');
+    block.append(el('h3',category));
+    const grid=el('div',undefined,'group-grid');
+    for(const item of groups.filter(g=>g.category===category)){
+      const a=el('a',undefined,'group-link');
+      a.href='#explore='+item.id;
+      a.append(el('span',item.name),el('strong',item.members.size.toLocaleString()));
+      a.title=item.note;
+      a.onclick=e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        const hash='#explore='+item.id;
+        if(location.hash!==hash||location.search)history.pushState(null,'',location.pathname+hash);
+        openGroup(item.id);
+      };
+      grid.append(a);
+    }
+    block.append(grid);$('groups').append(block);
+  }
+  for(const term of settings.live){
+    const button=el('button',term+' ↗');
+    button.onclick=()=>{
+      if(state.busy){reveal($('status'));return;}
+      history.replaceState(null,'',location.pathname);
+      clearLocal();setMode('live');
+      $('search-mode').value='topic';$('search-mode').dispatchEvent(new Event('change'));
+      $('from').value='';$('until').value='';$('search-query').value=term;
+      $('search-form').requestSubmit();reveal($('status'));
+    };
+    $('live-examples').append(button);
+  }
+  window.addEventListener('hashchange',readFragment);
+  readFragment();
 }
