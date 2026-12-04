@@ -13,6 +13,10 @@ const prettyDate = value => value ? new Intl.DateTimeFormat('en-CA', {year:'nume
 const datetime = value => value ? `${prettyDate(value)} · ${String(value).slice(11,16)} UTC` : 'Not supplied';
 function link(label, href) { const a = el('a', label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
 function status(message, error = false) { $('status').textContent = message; $('status').classList.toggle('error', error); }
+function reveal(node) {
+  node.focus({preventScroll:true});
+  node.scrollIntoView({block:'start'});
+}
 function capture() { return state.ledger?.captures[state.capture]; }
 function previousRecords() { const previous = state.ledger?.captures[state.capture + 1]; return state.mode === 'saved' && previous ? previous.records.map(r => normalize(r.work, r.topics)) : null; }
 function setSaved() {
@@ -21,14 +25,14 @@ function setSaved() {
   $('history-note').textContent = state.ledger.captures[state.capture + 1] ? `Compared with ${datetime(state.ledger.captures[state.capture + 1].capturedAt)}. Search sample membership can change.` : 'This is the earliest retained capture. It establishes a baseline; no earlier comparison is available.';
   render();
 }
-function setMode(mode) {
+function setMode(mode, selected = '') {
   viewGeneration++; if (activeRequest) activeRequest.abort();
   state.mode = mode; state.funder = ''; $('award').value = '';
   $('saved-controls').hidden = mode !== 'saved'; $('search-form').hidden = mode !== 'live';
   for (const option of ['saved', 'live']) { $(option + '-mode').classList.toggle('active', option === mode); $(option + '-mode').setAttribute('aria-pressed', String(option === mode)); }
-  $('filter').value = ''; state.selected = '';
+  $('filter').value = ''; state.selected = selected;
   if (mode === 'saved') setSaved();
-  else { state.records = []; render(); status('Enter a search to retrieve up to 40 live matches from Crossref.'); $('search-query').focus(); }
+  else { state.records = []; state.liveAt = ''; state.liveURL = ''; render(); status('Enter a search to retrieve up to 40 live matches from Crossref.'); $('search-query').focus(); }
 }
 function render() {
   const base = filterRecords(state.records, {query:$('filter').value, topic:state.mode === 'saved' ? state.topic : '', sort:$('sort').value,institution:config.institutions.find(i=>i.id===$('institution').value)});
@@ -67,7 +71,9 @@ function render() {
     if (record.funders.length) bottom.append(el('span', 'Funding recorded'));
     if (record.updates.length) bottom.append(el('span', 'Update links recorded'));
     button.append(top, el('h3', record.title), el('p', authors), bottom);
-    button.addEventListener('click', () => { state.selected = record.id; document.querySelectorAll('.record').forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed',String(b === button)); }); renderDetail(record); });
+    button.addEventListener('click', () => { state.selected = record.id; document.querySelectorAll('.record').forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed',String(b === button)); }); renderDetail(record);
+      if (matchMedia('(max-width:1100px)').matches) reveal($('detail'));
+    });
     results.append(button);
   }
   if (!state.visible.length) results.append(el('p', state.records.length ? 'No works match these filters. Check the funder, award text, topic or affiliation.' : state.mode === 'live' ? 'Your next research trail starts here. Search by topic, title, author or DOI.' : 'The saved sample is unavailable. Try Search Crossref for live records.', 'empty'));
@@ -83,12 +89,15 @@ function section(title, contents) { const block = el('section', undefined, 'deta
 function renderDetail(record) {
   const detail = $('detail'); detail.replaceChildren();
   if (!record) { detail.append(el('p', 'Select a research record to inspect authors, funding, updates and source dates.', 'help')); return; }
+  const back = el('button','Back to selected paper in results','return-record');
+  back.addEventListener('click',()=>reveal($('results').querySelector('.record.active')));
+  detail.append(back);
   detail.append(el('p', 'THE RECORD / ' + record.type.toUpperCase(), 'section-label'), el('h2', record.title), el('p', record.authors.join('; ') || 'Author metadata not supplied.', 'detail-authors'));
   const doiLink = link(record.id + ' ↗', 'https://doi.org/' + record.id); doiLink.className = 'doi-link'; detail.append(doiLink);
   const actions = el('div', undefined, 'detail-actions');
   const copy = el('button', 'Copy citation'); copy.id = 'copy-citation'; copy.addEventListener('click', async () => { const value = citation(record); try { await navigator.clipboard.writeText(value); status('Bibliographic citation copied. Check formatting against your required style.'); } catch { const pre = el('pre', value); detail.append(pre); status('Copy the citation displayed below the record.'); } });
   const save = el('button', 'Save receipt JSON ↓'); save.id = 'save-receipt'; save.addEventListener('click', () => download('research-receipt.json', JSON.stringify({tool:'Research Ledger',provider:'Crossref',capturedAt:state.mode === 'saved' ? capture().capturedAt : state.liveAt,source:state.mode === 'live' ? state.liveURL : capture().sources,record:record.raw,limitations:'Metadata, not full text. Missing fields are not evidence of absence.'},null,2),'application/json'));
-  actions.append(copy, save); detail.append(actions,openPanel(record.id,el,link));
+  actions.append(copy, save); detail.append(actions);
   const metadata = el('dl', undefined, 'metadata');
   for (const [name, value] of [['Published',record.published || 'Not supplied'],['Cited-by in Crossref',record.citations === null ? 'Not supplied' : record.citations.toLocaleString()],['Journal / series',record.journal || 'Not supplied'],['Publisher',record.publisher || 'Not supplied']]) { const entry = el('div'); entry.append(el('dt',name),el('dd',value)); metadata.append(entry); }
   detail.append(metadata);
@@ -102,7 +111,8 @@ function renderDetail(record) {
     if (f.awards.length) item.append(' · Award: ' + f.awards.join(', '));
     funders.append(item);
   }
-  detail.append(section('Funding in this record', record.funders.length ? [funders] : [el('p','No funding metadata was supplied in this record. This does not establish that the work was unfunded.')]));
+  actions.after(section('Funding in this record', record.funders.length ? [funders] : [el('p','No funding metadata was supplied in this record. This does not establish that the work was unfunded.')]));
+  metadata.before(openPanel(record.id,el,link));
   const updates = [...record.updates, ...record.relations];
   if (updates.length) { const list = el('ul'); for (const u of updates) { const item = el('li'); item.append(document.createTextNode(u.kind.replaceAll('-', ' ') + (u.date ? ` (${u.date})` : '') + ': ')); if (u.idType === 'doi' && /^10\.\d{4,9}\/\S+$/.test(u.id)) item.append(link(u.id,'https://doi.org/' + u.id)); else item.append(document.createTextNode(u.id)); list.append(item); } detail.append(section('Recorded updates & relationships', [list,el('p','These are directional links supplied in metadata. They may point from an update notice to the affected work; they are not a complete correction or retraction check.')])); }
   else detail.append(section('Recorded updates & relationships',[el('p','No update or relationship links were supplied in this record. Check the publisher for current status; this is not confirmation that there have been no corrections or retractions.')]));
@@ -155,6 +165,32 @@ function updateInstitution(){const item=config.institutions.find(i=>i.id===$('in
 $('institution').addEventListener('change',updateInstitution);
 $('save-search').addEventListener('click',()=>{const query={query:$('search-query').value.trim(),mode:$('search-mode').value,from:$('from').value,until:$('until').value,institution:$('institution').value};try{searchURL(query);if(savedSearches.length>=config.maxSavedSearches)throw Error('Export or remove a saved search before adding another.');if(!savedSearches.some(x=>JSON.stringify(x)===JSON.stringify(query)))savedSearches.push(query);persistSearches();status('Search saved in this browser.');}catch(e){status(e.message,true);}});
 $('export-searches').addEventListener('click',()=>download('research-searches.json',JSON.stringify({schema:'researchledger/searches/v1',searches:savedSearches},null,2),'application/json'));
+$('find-paper').addEventListener('click',()=>{
+  if(state.mode !== 'live') setMode('live');
+  reveal($('search-query'));
+});
+$('browse-saved').addEventListener('click',event=>{
+  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && state.mode !== 'saved') setMode('saved');
+});
+function prepareExample() {
+  const records = state.ledger.captures[0].records.map(r => normalize(r.work,r.topics));
+  const funded = r => r.funders.some(f => f.name && f.awards.length);
+  const paper = records.find(r => funded(r) && /wildfire/i.test(r.title)) || records.find(funded);
+  const button = $('example');
+  if (!paper) { button.hidden = true; return; }
+  button.textContent = /wildfire/i.test(paper.title) ? 'See who funded a wildfire study' : 'See a paper with a funding award';
+  button.disabled = false;
+  button.addEventListener('click',()=>{
+    state.capture = 0;
+    $('capture').value = '0';
+    state.topic = '';
+    document.querySelectorAll('[data-topic]').forEach(b=>b.classList.toggle('selected',!b.dataset.topic));
+    $('institution').value = '';
+    $('institution-feed').replaceChildren();
+    setMode('saved',paper.id);
+    reveal($('detail'));
+  });
+}
 $('saved-mode').addEventListener('click', () => setMode('saved'));
 $('live-mode').addEventListener('click', () => setMode('live'));
 $('capture').addEventListener('change', () => { state.capture = Number($('capture').value); setSaved(); });
@@ -176,18 +212,31 @@ try {
   $('capture-count').textContent = state.ledger.captures.length;
   $('latest-date').textContent = prettyDate(state.ledger.captures[0].capturedAt);
   state.ledger.captures.forEach((c,i) => { const option=el('option',datetime(c.capturedAt)); option.value=i; $('capture').append(option); });
-  const preset = new URLSearchParams(location.search);
-  state.funder = (preset.get('funder') || '').slice(0, 300);
-  $('award').value = state.funder === 'missing' ? '' : (preset.get('award') || '').slice(0, 200);
-  const paper = doi(preset.get('paper'));
-  if (paper && !state.ledger.captures[0].records.some(row => doi(row.work.DOI) === paper)) {
-    setMode('live');
-    $('search-mode').value = 'doi';
-    $('search-mode').dispatchEvent(new Event('change'));
-    $('search-query').value = paper;
-    status('This DOI is outside the latest saved sample. Select Search Crossref to request its record.');
-  } else {
-    if (paper) { $('filter').value = paper; state.selected = paper; }
-    setSaved();
+  prepareExample();
+  // A live search may already be underway while the large saved sample downloads.
+  if (state.mode === 'saved') {
+    const preset = new URLSearchParams(location.search);
+    state.funder = (preset.get('funder') || '').slice(0, 300);
+    $('award').value = state.funder === 'missing' ? '' : (preset.get('award') || '').slice(0, 200);
+    const paper = doi(preset.get('paper'));
+    if (paper && !state.ledger.captures[0].records.some(row => doi(row.work.DOI) === paper)) {
+      setMode('live');
+      $('search-mode').value = 'doi';
+      $('search-mode').dispatchEvent(new Event('change'));
+      $('search-query').value = paper;
+      status('This DOI is outside the latest saved sample. Select Search Crossref to request its record.');
+    } else {
+      if (paper) { $('filter').value = paper; state.selected = paper; }
+      setSaved();
+    }
   }
-} catch { $('latest-date').textContent = 'Saved sample unavailable'; $('capture-count').textContent='0'; state.records=[]; render(); status('The saved collection could not load. Search Crossref remains available for live lookups.',true); }
+} catch {
+  $('example').hidden = true;
+  $('latest-date').textContent = 'Saved sample unavailable';
+  $('capture-count').textContent='0';
+  if (state.mode === 'saved') {
+    state.records=[];
+    render();
+    status('The saved collection could not load. Search Crossref remains available for live lookups.',true);
+  }
+}

@@ -28,6 +28,21 @@ def main():
                 page.goto(f'http://127.0.0.1:{server.server_port}/researchledger/')
                 expect(page.locator('#record-count')).to_have_text(str(len(records)))
                 expect(page.locator('#detail')).to_contain_text('Capture comparison')
+                for width in (390,1440):
+                    page.set_viewport_size({'width':width,'height':844})
+                    page.locator('#find-paper').click()
+                    expect(page.locator('#search-query')).to_be_focused()
+                    page.locator('#institution').select_option('dal')
+                    page.locator('#example').click()
+                    expect(page.locator('#detail')).to_be_focused()
+                    expect(page.locator('#detail')).to_contain_text('Award:')
+                    expect(page.locator('#institution')).to_have_value('')
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    page.locator('.return-record').click()
+                    expect(page.locator('.record.active')).to_be_focused()
+                    page.locator('.record').first.click()
+                    if width == 390:
+                        expect(page.locator('#detail')).to_be_focused()
                 source_funder = '10.13039/501100008638'
                 def funder_matches(record, award=''):
                     return any(f.get('DOI') == source_funder and (not award or any(award in a for a in f.get('award', [])))

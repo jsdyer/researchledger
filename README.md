@@ -3,7 +3,7 @@
 A public browser application at **https://coolcode.ca/researchledger/** for finding the research behind a claim. It searches Crossref and retains dated, Canadian-topic metadata samples. No API key or visitor account is required.
 
 <!-- coolcode:guide -->
-Start with the saved wildfire, water or open-government collection, then inspect a paper's authors, funding and recorded update links. Search Crossref by topic, title, author or DOI for other work; export a CSV or save a timestamped receipt. Missing funding or correction metadata means unknown, and citation counts are incomplete—not a measure of quality.
+Open the saved example to see a paper, its reported funders and an award number. For your own question, choose Find a paper in Crossref. Search by topic, title, author or DOI (the paper’s identifier). Select a result to check for a correction, look for a free copy or save a citation. A missing entry leaves the funding or correction history unknown. Citation counts are incomplete.
 Filter by recorded author affiliation for Dalhousie, Saint Mary’s Halifax, UBC or SFU; keep private saved searches and subscribe to the institution’s weekly sample RSS. Missing affiliation metadata remains unknown.
 Choose a recorded funder, then enter award text to find works with both on the same entry. Each work DOI counts once per funder. Funding amounts and undisclosed support remain unknown.
 Open a paper from the results to check its DOI in OpenAlex. Where available, follow the reported open location and see its version, host and licence. The five worked examples retain their own check date.

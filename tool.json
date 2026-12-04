@@ -1,7 +1,7 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Trace research papers by funder and award, inspect updates, and find open copies by exact DOI.",
+  "description": "Find a research paper by title, author or DOI. See who funded it, check for corrections and look for a free copy. Try a saved Canadian study.",
   "category": "explorers",
   "tags": [
     "research",

@@ -24,3 +24,11 @@
 .open-copy, .copy-examples { overflow-wrap: anywhere; }
 .copy-examples article { padding: 1rem 0; border-top: 1px solid var(--line); }
 .open-copy .help { margin-top: .5rem; }
+
+.hero-note.start{display:grid;gap:.65rem;font-size:.95rem;align-self:center}
+.start p{margin:0}
+.start button{width:100%;white-space:normal;line-height:1.35}
+.start a{font-size:.95rem}
+#detail,#status,#search-query,.record{scroll-margin-top:1rem}
+.return-record{margin-bottom:1rem}
+@media(max-width:700px){.hero-note.start{border:0;padding:0;margin-top:1rem}}
