@@ -94,3 +94,11 @@ Weekly feeds at `feeds/dal.xml`, `feeds/smu.xml`, `feeds/ubc.xml` and `feeds/sfu
 To expand, append an institution with a unique ID, label, full `query`, lowercase `aliases`, and optional required geographic `context`. Run the existing workflow with `refresh=true`. The first deployment of this upgrade collects institution coverage automatically; later source pushes retain the offline build. Schedule and guard remain unchanged (`43 5 * * 1` UTC). No additional key is needed.
 
 Institution collection requests a bounded relevance-ranked sample from the current and previous four calendar years, then verifies the supplied affiliation. It is not an exhaustive list of the latest papers. Missing affiliation metadata is excluded rather than inferred.
+
+### Navigation on subpages
+
+Keep the CoolCode tool home link and search on independently opened records
+and guides. Pages without the shared layout use `/assets/tool-finder.js` alone,
+which adds no visit counter. After editing a template, run
+`python3 scripts/build.py` and publish through the existing main branch
+workflow. Check a nested page on CoolCode after deployment.
