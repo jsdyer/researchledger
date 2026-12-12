@@ -4,14 +4,21 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#193b47">
   <title>{{TITLE}} · Browse Canadian Research Papers, Funding and Open Copies</title>
-  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./trails.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/researchledger/">
 <meta property="og:title" content="Research Ledger · Explore Canadian research"><meta property="og:description" content="{{DESCRIPTION}}"><meta property="og:url" content="https://coolcode.ca/researchledger/">
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to research records</a>
-<header class="topbar"><a href="https://coolcode.ca/" class="brand">CoolCode<span>.ca</span></a><span class="series">THE EVIDENCE SERIES <b> / 06</b></span><a href="#method">Sources & method ↗</a></header>
+<header class="topbar"><a href="https://coolcode.ca/" class="brand">CoolCode<span>.ca</span></a><span class="series">THE EVIDENCE SERIES <b> / 06</b></span><a id="source-link" href="#method">Sources & method ↗</a></header>
 <main>
+  <nav class="ledger-tabs" aria-label="Explore research">
+    <button id="ledger-show" aria-pressed="true">Research records</button>
+    <button id="trends-show" aria-pressed="false">Topic trends</button>
+    <button id="trails-show" aria-pressed="false">Paper trails</button>
+  </nav>
+  <div id="ledger-view">
+
   <section class="hero"><div><p class="eyebrow">RESEARCH LEDGER <span>•</span> POWERED BY CROSSREF</p><h1>Where does one <em>paper lead?</em></h1><p class="intro">Start with a subject that catches your eye. Open a paper, follow an award to another study or look for a free copy. Each record links back to its source.</p></div>
     <aside class="hero-note start"><button class="primary" id="example" disabled>Loading a saved example…</button>
     <button id="find-paper">Find a paper in Crossref</button>
@@ -51,6 +58,63 @@
     </section>
   </div>
   <section class="method" id="method"><div><p class="section-label">READ THE FINE PRINT</p><h2>Metadata is a trail.<br>Follow it to the source.</h2></div><div><h3>What is in the ledger?</h3><p>The saved collection keeps 25 Crossref journal-article matches for each Canadian topic query, plus bounded institution queries checked against supplied author affiliations. Results can include tangential matches or work from outside Canada. This is a discovery sample, not a census of Canadian research.</p><h3>What do the numbers mean?</h3><p>Publication bars count this view only. Cited-by counts reflect references registered with Crossref and are incomplete; they are not quality scores. Funding and update links appear only when supplied. Missing metadata does not establish that a work has no funding, corrections or retractions.</p><h3>Where can I read the paper?</h3><p>Select a record and check OpenAlex for an open copy by exact DOI. The result lists a version, host and licence where supplied. <a href="./open-copies/">Explore five Canadian DOI examples</a>.</p><h3>What is retained?</h3><p>Weekly captures preserve selected bibliographic fields, counts and links. The app retains 16 captures; older versions remain in repository history. Differences reflect provider metadata or search ranking changes, not necessarily changes to a paper. Your live queries stay in tab memory unless you choose Save current search. Saved searches are stored only in this browser and are not added to the public collection.</p><p>This tool provides metadata, not article full text or an assessment of a study's findings. Follow the DOI and publisher to read the work and check its current status. Publication, deposit, index and capture dates describe different events.</p><a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/" target="_blank" rel="noopener noreferrer">Crossref REST API documentation ↗</a></div></section>
+  </div>
+  <section class="lens" id="trails-view" hidden aria-labelledby="trail-title">
+    <p class="eyebrow">RESEARCH LEDGER · CROSSREF</p>
+    <h1 id="trail-title">What did these papers <em>both cite?</em></h1>
+    <p>Pick two papers and see which studies connect them. Follow a reference to start a new trail.</p>
+    <form id="trail-form">
+      <label for="trail-query">Find a paper by title, author or DOI</label>
+      <div class="lens-fields"><input id="trail-query" type="search" placeholder="e.g. wildfire smoke in Canada" required maxlength="300">
+      <button class="primary">Search Crossref</button></div>
+      <p class="lens-tip">Search sends your words to Crossref. Following a reference outside the saved sample sends its DOI. Your trail stays in this tab.</p>
+    </form>
+    <div id="trail-feedback" role="status"></div>
+    <div id="trail-found" class="paper-list" hidden></div>
+    <div class="trail-actions"><button id="trail-example">Try a connected pair</button><button id="trail-back" disabled>← Previous pair</button>
+      <button id="trail-surprise">Surprise me</button><span id="trail-date"></span></div>
+    <div class="pair-grid" id="paper-pair"></div>
+    <section class="ref-block" id="references" tabindex="-1">
+      <h2 id="common-heading">Finding connections…</h2>
+      <p id="common-summary"></p>
+      <div class="trail-actions" id="ref-groups"></div>
+      <label for="ref-filter">Filter references by title where available, or by DOI</label>
+      <input type="search" id="ref-filter" maxlength="120">
+      <p id="ref-status" role="status"></p>
+      <ol id="trail-refs" class="paper-list"></ol><button id="ref-more" hidden>Show more references</button>
+    </section>
+    <details id="trail-method"><summary>Where the links come from</summary>
+      <p>The comparison uses DOIs deposited in a Crossref reference list. Publishers can omit lists or individual DOIs. A shared reference tells you both papers cited a work. It says nothing about agreement or quality.</p>
+      <p>The weekly starting papers come from the ledger’s Canadian wildfire and water searches. A private Semantic Scholar check helps select papers likely to have reference lists. All titles, dates and citation links here come independently from <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/">Crossref</a>. Only some cited works have saved titles.</p>
+    </details>
+  </section>
+  <section class="lens" id="trends-view" hidden aria-labelledby="trend-title">
+    <p class="eyebrow">RESEARCH LEDGER · NASA SCIENCE EXPLORER AND PUBMED</p>
+    <h1 id="trend-title">When did a topic <em>take off?</em></h1>
+    <p>Compare annual counts of publications matching a phrase in the title. Start with the same phrase in two indexes or try two different subjects.</p>
+    <div class="pair-grid" id="trend-options"></div>
+    <div class="trail-actions"><button id="same-topic">Same topic, other index</button><button id="trend-mix">Try another pairing</button>
+      <label for="trend-scale">Scale</label><select id="trend-scale"><option value="counts">Publication counts</option><option value="shape">Each peak at 100%</option></select>
+    </div>
+    <div id="trend-board" class="trend-board"><p>Loading annual counts…</p></div>
+    <p id="trend-note"></p>
+    <div id="trend-year" aria-live="polite"></div>
+    <form id="trend-custom">
+      <label for="trend-phrase">Compare your own title phrase in PubMed</label>
+      <div class="lens-fields"><input id="trend-phrase" type="search" placeholder="e.g. urban parks" required maxlength="60">
+      <select aria-label="Which series to replace" id="trend-destination"><option value="0">Replace A</option><option value="1" selected>Replace B</option></select>
+      <button class="primary">Check PubMed</button></div>
+      <p class="lens-tip">This sends the phrase to NCBI for ten annual counts. Your search stays in this tab and does not start weekly tracking.</p>
+      <div id="trend-live" role="status"></div>
+    </form>
+    <details id="trend-method"><summary>How to read the comparison</summary>
+      <p>SciX covers space, Earth and related sciences. PubMed focuses on biomedical literature. Their search rules, document types, dates and coverage differ. The same publication can appear in both. Never add their totals.</p>
+      <p>Each peak at 100% scales each set of bars to the largest year for that series. A high bar can still stand for very few papers. Select a year to read the original counts.</p>
+      <p id="trend-date"></p>
+      <p>This research has made use of SciX, a scientific literature search and discovery platform, funded by NASA under Cooperative Agreement 80NSSC21M0056.</p>
+      <p><a href="https://scixplorer.org/scixhelp/api-scix/">SciX API</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK25497/">NCBI E-utilities</a> · <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/">NCBI policies and disclaimers</a></p>
+    </details>
+  </section>
 </main>
 <footer><a href="https://coolcode.ca/">CoolCode.ca</a><span>{{TITLE}} · {{TOOL_ID}}</span><div><a href="{{SOURCE_URL}}">Source & collection history</a>{{ISSUE_LINK}}</div></footer>
 <noscript><p class="noscript">Enable JavaScript to search and explore records. The <a href="./data/ledger.json">saved Crossref collection is available as JSON</a>.</p></noscript>

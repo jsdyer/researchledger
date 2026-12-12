@@ -1,3 +1,4 @@
+import {traceFromLedger} from './trails.mjs';
 import {connections,normalize, filterRecords, fundingGroups, fundingMatches, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
 import {openPanel} from './open-copies.mjs';
 import {doi} from './open-model.mjs';
@@ -114,7 +115,10 @@ function renderDetail(record) {
   const actions = el('div', undefined, 'detail-actions');
   const copy = el('button', 'Copy citation'); copy.id = 'copy-citation'; copy.addEventListener('click', async () => { const value = citation(record); try { await navigator.clipboard.writeText(value); status('Bibliographic citation copied. Check formatting against your required style.'); } catch { const pre = el('pre', value); detail.append(pre); status('Copy the citation displayed below the record.'); } });
   const save = el('button', 'Save receipt JSON ↓'); save.id = 'save-receipt'; save.addEventListener('click', () => download('research-receipt.json', JSON.stringify({tool:'Research Ledger',provider:'Crossref',capturedAt:state.mode === 'saved' ? capture().capturedAt : state.liveAt,source:state.mode === 'live' ? state.liveURL : capture().sources,record:record.raw,limitations:'Metadata, not full text. Missing fields are not evidence of absence.'},null,2),'application/json'));
-  actions.append(copy, save); detail.append(actions);
+  const trail = el('button', 'Trace references ↗');
+  trail.addEventListener('click', () => traceFromLedger(record.id));
+  trail.title = 'Open Paper trails and check this DOI with Crossref';
+  actions.append(copy, save, trail); detail.append(actions);
   const metadata = el('dl', undefined, 'metadata');
   for (const [name, value] of [['Published',record.published || 'Not supplied'],['Cited-by in Crossref',record.citations === null ? 'Not supplied' : record.citations.toLocaleString()],['Journal / series',record.journal || 'Not supplied'],['Publisher',record.publisher || 'Not supplied']]) { const entry = el('div'); entry.append(el('dt',name),el('dd',value)); metadata.append(entry); }
   detail.append(metadata);

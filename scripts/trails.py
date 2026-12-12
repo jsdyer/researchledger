@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import time
+from collect import CONTACT
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, HTTPRedirectHandler, build_opener
@@ -90,7 +91,7 @@ def pubmed(years):
             time.sleep(.22)
             body = urlencode({'db': 'pubmed', 'term': f'"{name}"[Title] AND {year}[dp]',
                               'retmax': 0, 'retmode': 'json', 'tool': 'coolcode_researchledger',
-                              'email': 'jeffdyer@gmail.com', 'api_key': token}).encode()
+                              'email': CONTACT, 'api_key': token}).encode()
             record = request(PUBMED, payload=body)['esearchresult']
             if record.get('errorlist') or not str(record['count']).isdigit():
                 raise ValueError()

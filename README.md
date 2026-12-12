@@ -1,12 +1,31 @@
 # Research Ledger
 
-A public browser application at **https://coolcode.ca/researchledger/** for finding the research behind a claim. It searches Crossref and retains dated, Canadian-topic metadata samples. No API key or visitor account is required.
+A public browser application at **https://coolcode.ca/researchledger/** for finding the research behind a claim. It searches Crossref and retains dated, Canadian-topic metadata samples. Visitors need no API key or account.
 
 <!-- coolcode:guide -->
 Pick salmon, wildfire smoke or another topic to open real papers from the latest weekly sample. Try Surprise me for a single paper, or browse by university, funding award or recorded update. Each count covers this sample only.
 Open a paper and follow a suggested title to see what it shares with the first one. A matching name can refer to different people. Check the DOI at the publisher, trace a reported award or ask OpenAlex for an open copy.
-The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Only a live search sends those terms to Crossref.
+The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Live searches send terms to the selected index and do not start weekly collection.
 <!-- /coolcode:guide -->
+
+## Explore links between papers
+
+[Paper trails](https://coolcode.ca/researchledger/?view=trails) starts with two papers sharing the largest number of reference DOIs in the weekly sample. Follow a shared reference, try an unrelated study, or pick **Trace references** from a research record. The denominator for overlap is the shorter DOI list. A missing link may reflect incomplete deposits. Searching by title or DOI consults Crossref directly. Previous pairs, new DOI lookups and topic checks live in the tab. The original records view keeps its selections.
+
+[Topic trends](https://coolcode.ca/researchledger/?view=trends) charts title matches across ten complete calendar years. Compare two phrases in the same index or the same phrase across two indexes. Each peak at 100% divides counts by the maximum for that series. Select a year to inspect the original counts and open the corresponding source search. The indexes overlap, and indexing, publication dates, stemming, phrase matching and coverage differ. PubMed may count a work in more than one year. Compare direction before interpreting absolute differences. A live PubMed phrase issues one count request per year, spaced by at least half a second. Failed searches retain the previous comparison.
+
+The Monday 05:43 UTC Pages workflow runs `python3 scripts/trails.py` on trusted main with three GitHub Actions repository secrets. To request a fresh set manually, run the existing Pages workflow on main with **Refresh saved research sample** enabled. This also refreshes the Crossref sample. Earlier validated data remains available if a source fails. No visitor keys, external Workers or downloads are required. The collector does not retain abstracts, provider responses, private request URLs or article text.
+
+| Provider | Endpoint and access | How to combine |
+| --- | --- | --- |
+| [SciX](https://scixplorer.org/scixhelp/api-scix/) | `https://api.adsabs.harvard.edu/v1/search/query` with `SCIX_API_TOKEN` as bearer token | Title phrase and year facets. The collector requests counts only. |
+| [NCBI PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25497/) | `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi` with `NCBI_API_KEY` in the POST body for scheduled requests | Publication year and title phrase. Counts only. Custom browser searches are keyless. |
+| [Semantic Scholar](https://api.semanticscholar.org/license/?utm_source=api) | `https://api.semanticscholar.org/graph/v1/paper/batch` with `SEMANTIC_SCHOLAR_API_KEY` in the x-api-key header | Internal screening of existing Crossref DOIs for likely reference lists. No API fields, counts, or graph edges are republished from this service. |
+| [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) | `https://api.crossref.org/works/` and exact DOI, no key | Recheck every selected paper. Only Crossref supplies public titles, dates, DOIs and citation edges. Normalize the full DOI, ignore duplicate and self references. |
+
+This research has made use of SciX, a scientific literature search and discovery platform, funded by NASA under Cooperative Agreement 80NSSC21M0056. See [NCBI policies and disclaimers](https://www.ncbi.nlm.nih.gov/home/about/policies/).
+
+The weekly [public graph and trends](https://coolcode.ca/researchledger/data/trails.json) data contains years, series indexed by provider and title phrase, paper metadata and outgoing reference lists by DOI. The [status file](https://coolcode.ca/researchledger/data/trail-status.json) contains checked, topics, sources and references. A later archive can chart the same phrases by year independently for each provider. Edit TOPICS in scripts/trails.py to change the weekly selection, then refresh the capture before publishing a changed list.
 
 ## Explore without typing
 

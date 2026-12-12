@@ -1,14 +1,17 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Browse Canadian research by topic or university. Follow shared awards and related papers, check for corrections and open copies, or search Crossref by title, author or DOI.",
+  "description": "Find Canadian research, compare the papers two studies cite and chart a decade of topic trends in SciX and PubMed.",
   "category": "explorers",
   "tags": [
     "research",
     "Crossref",
     "citations",
     "funding",
-    "evidence"
+    "evidence",
+    "PubMed",
+    "SciX",
+    "Semantic Scholar"
   ],
   "icon": "library-big",
   "url": "/researchledger/",
@@ -17,7 +20,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Crossref live search and weekly Canadian research samples, plus exact-DOI open-location metadata from OpenAlex.",
+    "detail": "Weekly Crossref samples, SciX and PubMed title counts, with live Crossref, PubMed and OpenAlex checks. Semantic Scholar helps choose starting papers.",
     "cadence": "Weekly"
   },
   "use_cases": [

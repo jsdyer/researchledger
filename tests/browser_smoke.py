@@ -176,6 +176,30 @@ def main():
                 page.get_by_role('button',name='Check OpenAlex').click()
                 expect(page.locator('.open-copy')).to_contain_text('Reused this tab')
                 assert len(requests)==1 and '/10.1234/test?' in requests[0]
+                page.goto(base+'?view=trails')
+                expect(page.locator('#paper-A option').first).to_be_attached()
+                expect(page.locator('#paper-pair')).to_contain_text('references with DOIs')
+                assert page.locator('#paper-A').input_value()!=page.locator('#paper-B').input_value()
+                first=page.locator('#paper-A').input_value()
+                page.locator('#trail-surprise').click()
+                assert page.locator('#paper-A').input_value()!=first
+                page.locator('#trail-back').click()
+                assert page.locator('#paper-A').input_value()==first
+                page.locator('#ref-filter').fill('nomatch-example-unique')
+                expect(page.locator('#trail-refs .paper-row')).to_have_count(0)
+                page.locator('#trends-show').click()
+                expect(page.locator('#trend-board button')).to_have_count(10)
+                page.locator('#trend-scale').select_option('shape')
+                page.locator('#trend-board button').first.click()
+                expect(page.locator('#trend-year')).to_contain_text('% of peak')
+                for width in (320,390,1200):
+                    page.set_viewport_size({'width':width,'height':800})
+                    for name in ('trails','trends'):
+                        page.locator('#'+name+'-show').click()
+                        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                assert page.locator('#trend-scale').input_value()=='shape'
+                page.locator('#ledger-show').click()
+                expect(page.locator('#record-count')).to_have_text(str(len(records)))
                 assert not errors,errors
                 browser.close()
             print('Browser checks passed: saved collection, filtering, receipt/CSV, live query, safe text and mobile layout')

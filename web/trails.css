@@ -1,0 +1,70 @@
+.ledger-tabs,.lens {margin: 0 clamp(16px,3.4vw,48px)}
+.ledger-tabs {display:flex;gap:1em;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ledger-tabs button {border:0;background:none;border-radius:0;padding:13px 3px 10px;font-weight:700;border-bottom:3px solid transparent}
+.ledger-tabs button[aria-pressed=true] {color:#9a3825;border-color:currentColor}
+.ledger-tabs button:hover {background:var(--pale)}
+.lens {max-width:1100px;padding:34px 0 50px;overflow-wrap:anywhere}
+.lens h1 {font-size:clamp(36px,5vw,62px);margin:0 0 10px}
+.lens h2 {font-size:clamp(24px,3vw,32px);margin:0 0 8px}
+.lens .eyebrow {color:var(--accent)}
+.lens button,.lens select,.lens input {min-height:44px}
+.lens form {padding:18px 24px;background:var(--pale);border-left:3px solid var(--ink);margin:20px 0 14px}
+.lens label {margin:0 0 5px;font-size:14px}
+.lens .primary {color:var(--white);background:var(--ink);border-color:var(--ink);width:auto}
+.lens .primary:hover {background:#245366}
+.lens .lens-tip,.lens small,#trail-date,#trend-note,#ref-status {font-size:13px;color:var(--muted)}
+.lens .lens-tip {margin:8px 0 0}
+.lens-fields,.trail-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lens-fields input {flex:1 0 min(270px,100%)}
+.lens-fields select,.trail-actions select {width:auto}
+.trail-actions {margin:14px 0}
+.trail-actions label {margin:0}
+.trail-actions button[aria-pressed=true] {background:var(--ink);color:white}
+#trail-feedback:not(:empty),#trend-live:not(:empty) {background:#ffedc8;color:var(--ink);padding:12px;margin-top:10px}
+.pair-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}
+.pair-card {background:var(--white);padding:18px;border-top:4px solid var(--ink);min-width:0}
+.pair-card:nth-child(2) {border-color:var(--accent)}
+.pair-card select {text-overflow:ellipsis;margin-bottom:5px}
+.pair-card strong {display:block;font:22px/1.25 Georgia,serif;margin:9px 0}
+.pair-card p {margin-bottom:4px}
+.pair-card a {font-size:13px}
+.ref-block {margin:24px 0}
+#ref-status {margin:5px 0}
+.paper-list {padding:0;list-style:none;max-height:34rem;overflow:auto;background:var(--white);border:1px solid var(--line)}
+.paper-row {display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.paper-row>div {flex:1 0 min(300px,100%)}
+.paper-row a {display:block;font-size:13px;color:var(--muted)}
+.paper-row strong {display:block;font-size:14px}
+.paper-row button {font-size:13px;padding:7px 9px}
+.paper-row button:hover,.trail-actions button:hover {background:var(--pale);color:var(--ink)}
+.trend-board {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.trend-board button {background:var(--white);position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;align-content:end;gap:4%;height:200px;padding:4px 1px;border:1px solid var(--line);min-width:0}
+.trend-board button[aria-pressed=true] {background:#f8e7c8;border-color:var(--ink)}
+.trend-board button:hover {border-color:var(--ink)}
+.trend-board b {min-width:0;background:var(--ink);width:30%;display:block}
+.trend-board b+b {background:var(--accent)}
+.trend-board span {font-size:clamp(11px,1.3vw,14px);width:100%;padding-top:6px}
+#trend-note {margin:10px 0}
+#trend-year {background:var(--white);padding:18px;margin:12px 0}
+#trend-year p {margin:5px 0}
+#trend-year small {display:block}
+.lens summary {font-weight:bold;cursor:pointer;padding:12px 0}
+#trend-options select {width:100%}
+#trend-options .pair-card p {font-size:13px}
+.lens button:disabled {cursor:default}
+@media(max-width:700px) {
+  .ledger-tabs {gap:0;justify-content:space-between}
+  .ledger-tabs button {font-size:clamp(11px,3.4vw,15px);padding:12px 0 9px}
+  .pair-grid {grid-template-columns:1fr;gap:10px}
+  .pair-card,.lens form {padding:12px}
+  .pair-card strong {font-size:18px}
+  .lens {padding-top:22px}
+  .pair-card select,.lens-fields select,.lens-fields input {font-size:16px}
+  .paper-row {padding:12px}
+  .paper-row>div {flex-basis:100%}
+  .trail-actions button,.trail-actions select {font-size:13px;padding:7px}
+  .trend-board {gap:2px}
+  .trend-board button {height:153px;padding:4px 0}
+  .trend-board span {font-size:clamp(9px,2.6vw,12px)}
+  .trend-board b {width:34%}
+}
