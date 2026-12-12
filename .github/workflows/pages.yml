@@ -40,6 +40,14 @@ jobs:
         run: |
           python3 scripts/collect.py
           python3 scripts/open_copies.py
+      - name: Check publication trends and citation trails
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name == 'schedule' || inputs.refresh == true || hashFiles('web/data/trails.json') == '')
+        id: trails
+        env:
+          SCIX_API_TOKEN: ${{ secrets.SCIX_API_TOKEN }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+        run: python3 scripts/trails.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -65,11 +73,12 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Retain validated data capture
-        if: github.ref == 'refs/heads/main' && steps.collect.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && (steps.collect.outcome == 'success' || steps.trails.outcome == 'success')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/data/ledger.json web/data/institution-coverage.json web/data/open-copies.json
+          if test -s web/data/trails.json; then git add -- web/data/trails.json web/data/trail-status.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "data: retain weekly Crossref research capture"
             git push origin HEAD:main
