@@ -1,12 +1,13 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Find Canadian research, compare datasets by country, explore shared citations and chart topic trends in SciX and PubMed.",
+  "description": "Find Canadian research, compare datasets by country, follow citing papers and chart topic trends in SciX and PubMed.",
   "category": "explorers",
   "tags": [
     "research",
     "Crossref",
     "citations",
+    "Europe PMC",
     "funding",
     "evidence",
     "PubMed",
@@ -22,7 +23,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Weekly Crossref and DataCite samples, SciX and PubMed trends, and live Crossref, PubMed, OpenAlex and DataCite searches. Semantic Scholar helps select papers.",
+    "detail": "Weekly Crossref and DataCite samples, SciX and PubMed trends, and live Crossref, PubMed, OpenAlex, Europe PMC and DataCite searches. Semantic Scholar helps select papers.",
     "cadence": "Weekly"
   },
   "use_cases": [

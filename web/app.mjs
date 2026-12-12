@@ -1,4 +1,4 @@
-import {traceFromLedger} from './trails.mjs';
+import {citeFromLedger,traceFromLedger} from './trails.mjs';
 import {connections,normalize, filterRecords, fundingGroups, fundingMatches, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
 import {openPanel} from './open-copies.mjs';
 import {doi} from './open-model.mjs';
@@ -118,7 +118,10 @@ function renderDetail(record) {
   const trail = el('button', 'Trace references ↗');
   trail.addEventListener('click', () => traceFromLedger(record.id));
   trail.title = 'Open Paper trails and check this DOI with Crossref';
-  actions.append(copy, save, trail); detail.append(actions);
+  const citing = el('button','Find in Europe PMC ↗');
+  citing.title = 'Send this DOI to Europe PMC to explore citing papers';
+  citing.addEventListener('click', () => citeFromLedger(record.id));
+  actions.append(copy, save, trail, citing); detail.append(actions);
   const metadata = el('dl', undefined, 'metadata');
   for (const [name, value] of [['Published',record.published || 'Not supplied'],['Cited-by in Crossref',record.citations === null ? 'Not supplied' : record.citations.toLocaleString()],['Journal / series',record.journal || 'Not supplied'],['Publisher',record.publisher || 'Not supplied']]) { const entry = el('div'); entry.append(el('dt',name),el('dd',value)); metadata.append(entry); }
   detail.append(metadata);

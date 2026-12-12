@@ -16,6 +16,7 @@
     <button id="ledger-show" aria-pressed="true">Research records</button>
     <button id="trends-show" aria-pressed="false">Topic trends</button>
     <button id="trails-show" aria-pressed="false">Paper trails</button>
+    <button id="citations-show" aria-pressed="false">Citing papers</button>
     <button id="datasets-show" aria-pressed="false">Datasets</button>
   </nav>
   <div id="ledger-view">
@@ -114,6 +115,43 @@
       <p id="trend-date"></p>
       <p>This research has made use of SciX, a scientific literature search and discovery platform, funded by NASA under Cooperative Agreement 80NSSC21M0056.</p>
       <p><a href="https://scixplorer.org/scixhelp/api-scix/">SciX API</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK25497/">NCBI E-utilities</a> · <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/">NCBI policies and disclaimers</a></p>
+    </details>
+  </section>
+  <section class="lens" id="citations-view" hidden aria-labelledby="citation-title">
+    <p class="eyebrow">RESEARCH LEDGER · EUROPE PMC</p>
+    <h1 id="citation-title">Who cited <em>this paper?</em></h1>
+    <p>Choose a study to find papers that cite it, or follow its references back to earlier work.</p>
+    <form id="citation-form">
+      <label for="citation-query">Title, topic or DOI</label>
+      <div class="lens-fields">
+        <input id="citation-query" type="search" placeholder="e.g. salmon Canada" required maxlength="300">
+        <button class="primary">Search Europe PMC</button>
+      </div>
+      <p class="lens-tip">Searches and examples send your terms to Europe PMC. Following a paper sends its identifier. Your path stays in this tab.</p>
+    </form>
+    <div class="trail-actions" id="citation-examples">
+      <span>Try</span>
+      <button data-query="10.7717/peerj.1657">Ship noise and orcas</button>
+      <button data-query='TITLE:"wildfire smoke" AND TITLE:canada'>Wildfire smoke in Canada</button>
+      <button data-query="salmon canada">Canadian salmon</button>
+    </div>
+    <p id="citation-status" role="status"></p>
+    <section id="citation-output" hidden aria-labelledby="citation-heading">
+      <div class="trail-actions">
+        <button id="citation-back">← Previous step</button>
+        <span id="citation-stamp" class="lens-tip"></span>
+      </div>
+      <h2 id="citation-heading" tabindex="-1"></h2>
+      <div id="citation-focus"></div>
+      <p id="citation-summary"></p>
+      <ul id="citation-list"></ul>
+      <button id="citation-next">Next page →</button>
+    </section>
+    <details id="citation-method">
+      <summary>About these links and counts</summary>
+      <p><a href="https://europepmc.org/RestfulWebService">Europe PMC at EMBL-EBI</a> supplies live life sciences literature records. A paper can cite a study to challenge it. A citation alone tells you little about the findings.</p>
+      <p>Coverage varies by journal and year. A missing list can mean Europe PMC has no indexed links. Counts can change as records are updated. For references without an identifier, use the original paper’s bibliography.</p>
+      <p>Years refer to publication and may include forthcoming issues. You can retrace your last 30 steps until you reload. The weekly sample and Paper trails use Crossref, which may count different links.</p>
     </details>
   </section>
   <section class="lens" id="datasets-view" hidden aria-labelledby="dataset-title">

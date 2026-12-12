@@ -99,3 +99,31 @@
   .ledger-tabs {display:grid;grid-template-columns:repeat(2,1fr)}
   .ledger-tabs button {font-size:14px}
 }
+
+#citation-output {scroll-margin-top:70px}
+#citation-heading {font-size:clamp(24px,3vw,34px)}
+#citation-status:not(:empty) {padding:12px;background:#ffedc8}
+#citation-list {list-style:none;padding:0}
+#citation-list li,#citation-focus:not(:empty) {display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--white);padding:16px;border-top:1px solid var(--line)}
+#citation-focus:not(:empty) {border-left:4px solid var(--accent);background:var(--pale)}
+.citation-info>a,.citation-info>strong {font:20px/1.3 Georgia,serif}
+.citation-info p {font-size:14px;margin:6px 0 0}
+.citation-year {color:#993920;font:bold 22px/1.3 Georgia,serif}
+.citation-year small {display:block;font:13px/1.4 system-ui,sans-serif}
+.citation-actions {display:grid;gap:6px}
+.citation-actions button {padding:7px 12px;font-size:14px}
+#citation-output[aria-busy] {opacity:.72}
+#citation-method {margin-top:2rem}
+@media(max-width:760px) {
+  #citation-list li,#citation-focus:not(:empty) {grid-template-columns:minmax(0,1fr);gap:9px}
+  .citation-year small {display:inline;margin-left:8px}
+  .citation-actions {display:flex;flex-wrap:wrap}
+  .citation-actions button {flex:auto}
+  #citation-query {width:100%;min-width:0}
+}
+
+.citation-note {display:block;font-size:14px;color:var(--muted)}
+#citation-status {scroll-margin-block:90px}
+@media(max-width:550px) {
+  .ledger-tabs button:first-child {grid-column:1/-1}
+}

@@ -262,6 +262,57 @@ def main():
                 expect(page.locator('#dataset-caption')).to_contain_text('wildfire')
                 page.click('#dataset-restore')
                 expect(page.locator('#dataset-caption')).to_contain_text('sea ice')
+                europe = []
+                def epmc(route):
+                    url=urlsplit(route.request.url)
+                    europe.append(url)
+                    if url.path.endswith('/citations'):
+                        data={'hitCount':1,'citationList':{'citation':[
+                            {'source':'MED','id':'123','title':'Later paper','pubYear':2021}]}}
+                    elif url.path.endswith('/references'):
+                        data={'hitCount':1,'referenceList':{'reference':[
+                            {'title':'Earlier paper','pubYear':1999}]}}
+                    elif 'fail' in url.query:
+                        return route.fulfill(status=503)
+                    else:
+                        data={'hitCount':1,'resultList':{'result':[
+                            {'source':'MED','id':'27004149','title':'<img>Orcas','pubYear':'2016','citedByCount':2}]}}
+                    route.fulfill(status=200,content_type='application/json',body=json.dumps(data))
+                page.route('https://www.ebi.ac.uk/**',epmc)
+                page.goto(base+'?view=citations')
+                expect(page.locator('#citation-form')).to_be_visible()
+                assert not europe
+                page.locator('#citation-examples button').first.click()
+                expect(page.locator('#citation-list')).to_contain_text('<img>Orcas')
+                assert not page.locator('#citation-list img').count()
+                assert parse_qs(europe[0].query)['query']==['DOI:"10.7717/peerj.1657"']
+                page.locator('#citation-list button').first.click()
+                expect(page.locator('#citation-list')).to_contain_text('5 years later')
+                expect(page.locator('#citation-summary')).to_contain_text('paper record reports 2')
+                assert europe[-1].path.endswith('/MED/27004149/citations')
+                for width in (320,390,760,1280):
+                    page.set_viewport_size({'width':width,'height':900})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+                page.locator('#citation-list button').last.click()
+                expect(page.locator('#citation-list')).to_contain_text('22 years earlier')
+                assert europe[-1].path.endswith('/MED/123/references')
+                assert not page.locator('#citation-list button').count()
+                page.click('#citation-back')
+                page.click('#ledger-show')
+                page.click('#citations-show')
+                expect(page.locator('#citation-list')).to_contain_text('Later paper')
+                assert len(europe)==3
+                page.click('#citation-focus button')
+                expect(page.locator('#citation-list')).to_contain_text('17 years earlier')
+                assert europe[-1].path.endswith('/MED/27004149/references')
+                page.fill('#citation-query','fail')
+                page.click('#citation-form button')
+                expect(page.locator('#citation-status')).to_contain_text('last results')
+                expect(page.locator('#citation-list')).to_contain_text('Earlier paper')
+                page.click('#ledger-show')
+                page.locator('#detail').get_by_text('Find in Europe PMC').click()
+                expect(page.locator('#citation-list')).to_contain_text('Orcas')
+                assert parse_qs(europe[-1].query)['query'][0].startswith('DOI:"10.')
                 assert not errors,errors
                 browser.close()
             print('Browser checks passed: saved collection, filtering, receipt/CSV, live query, safe text and mobile layout')

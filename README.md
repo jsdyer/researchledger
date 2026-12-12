@@ -5,10 +5,26 @@ A public browser application at **https://coolcode.ca/researchledger/** for find
 <!-- coolcode:guide -->
 Pick salmon, wildfire smoke or another topic to open real papers from the latest weekly sample. Try Surprise me for a single paper, or browse by university, funding award or recorded update. Each count covers this sample only.
 Open a paper and follow a suggested title to see what it shares with the first one. A matching name can refer to different people. Check the DOI at the publisher, trace a reported award or ask OpenAlex for an open copy.
-The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Open Datasets to compare research affiliations in two countries, then follow a dataset DOI to its repository. Live searches send terms to the selected index and do not start weekly collection.
+The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Citing papers follows a study forward to papers that cite it or back through its references in Europe PMC. Try Ship noise and orcas. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Open Datasets to compare research affiliations in two countries, then follow a dataset DOI to its repository. Live searches send terms to the selected index and do not start weekly collection.
 <!-- /coolcode:guide -->
 
 ## Explore links between papers
+
+### Who cited this paper?
+
+[Citing papers](https://coolcode.ca/researchledger/?view=citations) adds a different question to Paper trails. Choose **Ship noise and orcas** to look up the 2016 paper by Veirs and colleagues. **Cited by** lists studies that refer to it. **References** looks the other way, including a 2012 paper on how blue whales respond to noise. Follow either direction from any indexed record, switch direction on the selected study, or use **Previous step** to retrace a path. Each result shows the publication year and the difference in calendar years from the selected paper. A publication year can reflect a future journal issue. A citation can challenge a finding.
+
+Search by title, topic, DOI or DOI link. The **Find in Europe PMC** button on Research records sends that paper’s DOI. Coverage favours life sciences. An empty list can reflect missing links or incomplete indexing. Search records and citation lists can report different counts. The displayed list total comes from that list’s own response.
+
+The [Europe PMC REST service at EMBL-EBI](https://europepmc.org/RestfulWebService) uses `https://www.ebi.ac.uk/europepmc/webservices/rest/`. [EMBL-EBI terms](https://www.ebi.ac.uk/about/terms-of-use/) apply. This browser view displays bibliographic metadata and links to the original records. On 2026-12-12 all three routes returned HTTP 200 with cross-origin access allowed. The service also returned occasional timeouts and a temporary 503 during repeat checks. Failed requests preserve the last page.
+
+| GET route | Inputs and reuse |
+| --- | --- |
+| `search` | A topic, title or exact DOI field query. Use the DOI to join to Crossref. Follow the returned cursor for more results. |
+| `{source}/{id}/citations` | Papers that cite the selected record. Use the source and identifier together. MED identifiers are PubMed IDs. |
+| `{source}/{id}/references` | Papers the selected record cites. Entries without source and identifier remain readable but cannot start a new step. |
+
+Each action requests one JSON page of up to eight items. Results, checks in UTC and the previous 30 steps stay in tab memory. Opening the tab alone sends nothing to Europe PMC. Submitted terms, selected identifiers and paging parameters go directly to EMBL-EBI without credentials or a referrer. There is no scheduled collection, key, proxy or public archive for this view. A rate-limit response pauses requests for one minute. Query and response helpers live in `web/citation-model.mjs`.
 
 ### Explore datasets internationally
 
@@ -35,7 +51,7 @@ The Monday 05:43 UTC Pages workflow runs `python3 scripts/trails.py` on trusted 
 | [SciX](https://scixplorer.org/scixhelp/api-scix/) | `https://api.adsabs.harvard.edu/v1/search/query` with `SCIX_API_TOKEN` as bearer token | Title phrase and year facets. The collector requests counts only. |
 | [NCBI PubMed](https://www.ncbi.nlm.nih.gov/books/NBK25497/) | `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi` with `NCBI_API_KEY` in the POST body for scheduled requests | Publication year and title phrase. Counts only. Custom browser searches are keyless. |
 | [Semantic Scholar](https://api.semanticscholar.org/license/?utm_source=api) | `https://api.semanticscholar.org/graph/v1/paper/batch` with `SEMANTIC_SCHOLAR_API_KEY` in the x-api-key header | Internal screening of existing Crossref DOIs for likely reference lists. No API fields, counts, or graph edges are republished from this service. |
-| [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) | `https://api.crossref.org/works/` and exact DOI, no key | Recheck every selected paper. Only Crossref supplies public titles, dates, DOIs and citation edges. Normalize the full DOI, ignore duplicate and self references. |
+| [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) | `https://api.crossref.org/works/` and exact DOI, no key | Recheck every selected paper. Crossref supplies the saved Paper trails titles, dates, DOIs and citation edges. Normalize the full DOI, ignore duplicate and self references. |
 
 This research has made use of SciX, a scientific literature search and discovery platform, funded by NASA under Cooperative Agreement 80NSSC21M0056. See [NCBI policies and disclaimers](https://www.ncbi.nlm.nih.gov/home/about/policies/).
 
@@ -90,7 +106,7 @@ The Pages workflow refreshes at **05:43 UTC on Mondays** or when manually dispat
 
 ### Privacy and API behavior
 
-Saved sample browsing requests only static site files. Live search sends the submitted query/DOI and date filters directly to `api.crossref.org`, together with the public project contact address. The provider sees normal connection metadata. No secret key is embedded. Repeated identical queries use a 15-minute cache **in tab memory**, limited to 20 entries. Requests are explicit, serialized and spaced; rate-limit responses set a cooldown, with no polling. Queries, results and clipboard text are not written to persistent browser storage or published. Exported files are saved only at the visitor's request.
+Saved sample browsing requests only static site files. Live search in Research records sends the submitted query/DOI and date filters directly to `api.crossref.org`, together with the public project contact address. The provider sees normal connection metadata. No secret key is embedded. Repeated identical queries use a 15-minute cache **in tab memory**, limited to 20 entries. Requests are explicit, serialized and spaced; rate-limit responses set a cooldown, with no polling. Queries, results and clipboard text are not written to persistent browser storage or published. Exported files are saved only at the visitor's request.
 
 The standard CoolCode shared visit counter is included by the site template. Research text is rendered as text, not executable HTML. CSV cells are quoted and formula prefixes escaped.
 
