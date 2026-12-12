@@ -63,3 +63,20 @@ export function chartData(rows, proportional) {
     return row.map(n=>Math.round(n*1000/scale)/10);
   });
 }
+
+// Resolve only identifiers from the saved file. A link never submits a search.
+function slug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+export function initialTrends(series, years, search) {
+  const params=new URLSearchParams(search);
+  const choose=params.get('view')==='trends';
+  const find=key=>series.findIndex(s=>!s.live && s.index===params.get('index') && slug(s.name)===params.get(key));
+  const requested=choose?find('topic'):-1;
+  const first=requested<0?0:requested;
+  const alternate=requested<0?-1:find('other');
+  const same=series.findIndex(s=>!s.live && s.name===series[first].name && s.index!==series[first].index);
+  const second=alternate>=0 && alternate!==first?alternate:same;
+  const year=choose?years.findIndex(y=>String(y)===params.get('year')):-1;
+  return {selected:[first,second>=0?second:(first===0?1:0)],yearIndex:year>=0?year:years.length-1};
+}

@@ -200,6 +200,21 @@ def main():
                 assert page.locator('#trend-scale').input_value()=='shape'
                 page.locator('#ledger-show').click()
                 expect(page.locator('#record-count')).to_have_text(str(len(records)))
+                live_calls=[]
+                page.on('request',lambda r: live_calls.append(r.url) if r.url.startswith('https://') else None)
+                for params, series_a, series_b, year in [
+                    ('index=PubMed&topic=microplastics&year=2021','PubMed · microplastics','SciX · microplastics','2021'),
+                    ('index=SciX&topic=sea-ice&other=wildfire&year=2020','SciX · sea ice','SciX · wildfire','2020')]:
+                    page.goto(base+'?view=trends&'+params)
+                    expect(page.locator('#trend-A option:checked')).to_have_text(series_a)
+                    expect(page.locator('#trend-B option:checked')).to_have_text(series_b)
+                    expect(page.locator('#trend-year h2')).to_have_text(year)
+                    page.locator('#trend-board button').first.click()
+                    change=page.locator('#trend-year h2').inner_text()
+                    page.click('#trails-show')
+                    page.click('#trends-show')
+                    expect(page.locator('#trend-year h2')).to_have_text(change)
+                assert not live_calls, live_calls
                 assert not errors,errors
                 browser.close()
             print('Browser checks passed: saved collection, filtering, receipt/CSV, live query, safe text and mobile layout')

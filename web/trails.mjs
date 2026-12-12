@@ -1,4 +1,4 @@
-import {bestPair, chartData, citation, crossrefURL, exactDOI, phrase, pubmedURL, sharedReferences} from './trail-model.mjs';
+import {initialTrends, bestPair, chartData, citation, crossrefURL, exactDOI, phrase, pubmedURL, sharedReferences} from './trail-model.mjs';
 import {doi} from './open-model.mjs';
 
 const $=id=>document.getElementById(id);
@@ -34,7 +34,8 @@ const panels=['ledger','trends','trails'];
 let saved=null,loading=null;
 let pair=[],back=[],refMode='common',shown=8,busy=false;
 const records=new Map(), selector=['A','B'];
-let selected=[0,1],yearIndex=9,series=[];
+const openingQuery=location.search;
+let selected=[],yearIndex=0,series=[];
 
 async function load() {
   if(loading)return loading;
@@ -51,8 +52,7 @@ async function load() {
       for(const [index,topics] of Object.entries(saved.series))
         for(const [name,counts] of Object.entries(topics))
           series.push({name,index,counts});
-      selected[1]=series.findIndex(s=>s.name===series[0].name && s.index!==series[0].index);
-      if(selected[1]<0)selected[1]=1;
+      ({selected,yearIndex}=initialTrends(series,saved.years,openingQuery));
       $('trend-date').textContent='Weekly title searches last checked '+saved.checked.slice(0,10)+' UTC. The chart uses the last ten complete calendar years.';
       for(const id of ['trail-example','trail-surprise','trend-mix','same-topic','trend-scale'])$(id).disabled=false;
       renderTrends();
