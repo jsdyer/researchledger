@@ -214,7 +214,54 @@ def main():
                     page.click('#trails-show')
                     page.click('#trends-show')
                     expect(page.locator('#trend-year h2')).to_have_text(change)
+                page.locator('#trend-year button').first.click()
+                expect(page.locator('#dataset-from')).to_have_value(change)
+                expect(page.locator('#dataset-to')).to_have_value(change)
+                page.goto(base+'?view=datasets')
+                expect(page.locator('#dataset-counts button')).to_have_count(2)
+                expect(page.locator('#dataset-list-title')).to_contain_text('Canada')
+                page.locator('#dataset-counts button').last.click()
+                expect(page.locator('#dataset-list-title')).to_contain_text('United Kingdom')
+                for width in (320,390,760,1280):
+                    page.set_viewport_size({'width':width,'height':900})
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+                    if width in (390,1280):
+                        page.screenshot(path=str(screenshots/f'datasets-{width}.png'),full_page=True)
+                page.click('[data-fill=wildfire]')
                 assert not live_calls, live_calls
+                from urllib.parse import parse_qs,urlsplit
+                def datacite(route):
+                    q=parse_qs(urlsplit(route.request.url).query)
+                    if 'fail' in q['query'][0]:
+                        return route.fulfill(status=503)
+                    n=int(q['page[number]'][0])
+                    items=[{'id':f'10.1234/record{n}-{i}', 'attributes':{
+                          'publicationYear':2022,'types':{'resourceTypeGeneral':'Dataset'},
+                          'titles':[{'title':'<script>not markup</script>'}],
+                          'relatedIdentifiers':[{'relatedIdentifierType':'DOI','relatedIdentifier':'10.1234/study','relationType':'References'}]
+                          }} for i in range(8 if n==1 else 1)]
+                    route.fulfill(status=200,content_type='application/json',body=json.dumps({'data':items,'meta':{'page':n,'total':9}}))
+                page.route('https://api.datacite.org/**',datacite)
+                page.select_option('#dataset-a','BR')
+                page.click('#dataset-submit')
+                expect(page.locator('#dataset-caption')).to_contain_text('wildfire')
+                assert len(live_calls)==2
+                expect(page.locator('#dataset-list-title')).to_contain_text('Brazil')
+                assert not page.locator('#dataset-results script').count()
+                page.locator('#dataset-results summary').first.click()
+                expect(page.locator('#dataset-results details a').first).to_have_attribute('href','https://doi.org/10.1234/study')
+                page.click('#dataset-next')
+                expect(page.locator('#dataset-results li')).to_have_count(1)
+                assert len(live_calls)==3
+                page.click('#dataset-prev')
+                expect(page.locator('#dataset-results li')).to_have_count(8)
+                assert len(live_calls)==3
+                page.fill('#dataset-query','fail')
+                page.click('#dataset-submit')
+                expect(page.locator('#dataset-status')).to_contain_text('previous results')
+                expect(page.locator('#dataset-caption')).to_contain_text('wildfire')
+                page.click('#dataset-restore')
+                expect(page.locator('#dataset-caption')).to_contain_text('sea ice')
                 assert not errors,errors
                 browser.close()
             print('Browser checks passed: saved collection, filtering, receipt/CSV, live query, safe text and mobile layout')

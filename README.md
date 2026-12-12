@@ -5,10 +5,22 @@ A public browser application at **https://coolcode.ca/researchledger/** for find
 <!-- coolcode:guide -->
 Pick salmon, wildfire smoke or another topic to open real papers from the latest weekly sample. Try Surprise me for a single paper, or browse by university, funding award or recorded update. Each count covers this sample only.
 Open a paper and follow a suggested title to see what it shares with the first one. A matching name can refer to different people. Check the DOI at the publisher, trace a reported award or ask OpenAlex for an open copy.
-The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Live searches send terms to the selected index and do not start weekly collection.
+The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Open Datasets to compare research affiliations in two countries, then follow a dataset DOI to its repository. Live searches send terms to the selected index and do not start weekly collection.
 <!-- /coolcode:guide -->
 
 ## Explore links between papers
+
+### Explore datasets internationally
+
+[Datasets](https://coolcode.ca/researchledger/?view=datasets) opens a saved sea ice comparison for Canada and the United Kingdom over the ten most recent complete calendar years. Pick a country bar to browse dataset DOIs. Open a related DOI to see the connection reported by the depositor. Try your own phrase, publication years and one or two affiliations. A selected year in Topic trends can prefill this form. Only an explicit search or request for more records contacts DataCite.
+
+The [DataCite Public REST API](https://support.datacite.org/docs/api) requires no sign-up, key or proxy. The application and weekly collector use the same query builder in web/dataset-model.mjs. GET https://api.datacite.org/dois with resource-type-id=dataset, a quoted phrase and publicationYear range, optional affiliation-country (ISO alpha-2), page size eight and a page number. Worldwide omits the country filter. [Filter definitions](https://support.datacite.org/docs/api-queries) explain that the country comes from a creator’s or contributor’s institutional ROR identifier. Records can count for multiple countries. Missing ROR links reduce coverage. Counts describe dataset DOIs, including distinct versions and parts, and cannot measure national output or where fieldwork took place.
+
+On 2026-12-12 the public API returned HTTP 200 and allowed the CoolCode origin for both the example and a custom phrase. One request per selected side returns the full match count and a page of records. The browser caches up to 32 successful pages in memory for 15 minutes and pauses on HTTP 429. The DataCite [numbered page limit](https://support.datacite.org/docs/how-should-i-set-up-my-query-via-the-rest-api-to-retrieve-large-numbers-of-records-10000) applies after 10,000 records. Search terms, dates and affiliations go directly to DataCite. A selected DOI opens its resolver. Linked data access and licences vary.
+
+The weekly job runs node scripts/datasets.mjs after the Crossref sample. This checks the two totals, years, record types and DOIs before replacing web/data/datasets.json atomically. A failed pair leaves the last good file in place. The sample stores up to three creator names, a publisher, the first reported rights label and up to five related DOIs per record. It contains no abstracts, files or visitor searches. Other tools can reuse stable DOI links, deposited relations, publication years and affiliation filters.
+
+### Papers and trends
 
 [Paper trails](https://coolcode.ca/researchledger/?view=trails) starts with two papers sharing the largest number of reference DOIs in the weekly sample. Follow a shared reference, try an unrelated study, or pick **Trace references** from a research record. The denominator for overlap is the shorter DOI list. A missing link may reflect incomplete deposits. Searching by title or DOI consults Crossref directly. Previous pairs, new DOI lookups and topic checks live in the tab. The original records view keeps its selections.
 

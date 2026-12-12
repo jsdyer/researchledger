@@ -16,6 +16,7 @@
     <button id="ledger-show" aria-pressed="true">Research records</button>
     <button id="trends-show" aria-pressed="false">Topic trends</button>
     <button id="trails-show" aria-pressed="false">Paper trails</button>
+    <button id="datasets-show" aria-pressed="false">Datasets</button>
   </nav>
   <div id="ledger-view">
 
@@ -113,6 +114,49 @@
       <p id="trend-date"></p>
       <p>This research has made use of SciX, a scientific literature search and discovery platform, funded by NASA under Cooperative Agreement 80NSSC21M0056.</p>
       <p><a href="https://scixplorer.org/scixhelp/api-scix/">SciX API</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK25497/">NCBI E-utilities</a> · <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/">NCBI policies and disclaimers</a></p>
+    </details>
+  </section>
+  <section class="lens" id="datasets-view" hidden aria-labelledby="dataset-title">
+    <p class="eyebrow">RESEARCH LEDGER · DATACITE</p>
+    <h1 id="dataset-title">Where are the <em>datasets?</em></h1>
+    <p>Compare the datasets researchers have published on a topic. A country refers to a researcher’s institution. A Canadian team can study ice in Antarctica.</p>
+    <form id="dataset-form">
+      <div class="dataset-fields">
+        <label>Topic or phrase<input type="search" id="dataset-query" value="sea ice" maxlength="120" required></label>
+        <label>From year<input id="dataset-from" type="number" min="1000" required></label>
+        <label>Through<input id="dataset-to" type="number" min="1000" required></label>
+        <label>Affiliation<select id="dataset-a"></select></label>
+        <label>Compare with<select id="dataset-b"></select></label>
+        <button class="primary" id="dataset-submit">Search DataCite</button>
+      </div>
+      <p class="lens-tip">Search sends this phrase, publication years and affiliations to DataCite. Live results stay in this tab. Only the sea ice example refreshes weekly.</p>
+    </form>
+    <div class="trail-actions" id="dataset-presets" aria-label="Starting points">
+      <button type="button" id="dataset-restore">Saved sea ice comparison</button>
+      <button type="button" data-fill="wildfire">Try wildfire</button>
+      <button type="button" data-fill="coral bleaching">Try coral bleaching</button>
+      <button type="button" data-fill="glacier retreat">Try glacier retreat</button>
+    </div>
+    <p id="dataset-status" role="status"></p>
+    <div id="dataset-output" hidden>
+      <h2 id="dataset-caption"></h2>
+      <p class="lens-tip" id="dataset-stamp"></p>
+      <div id="dataset-counts" role="group" aria-label="Choose an affiliation to browse its records"></div>
+      <p id="dataset-note"></p>
+      <h3 id="dataset-list-title" tabindex="-1"></h3>
+      <ol id="dataset-results"></ol>
+      <div class="trail-actions" id="dataset-pages">
+        <button type="button" id="dataset-prev">Previous</button>
+        <button type="button" id="dataset-next">Next</button>
+        <span id="dataset-more" class="lens-tip"></span>
+      </div>
+    </div>
+    <details id="dataset-method">
+      <summary>How DataCite counts datasets</summary>
+      <p>DataCite searches public metadata for a quoted phrase and filters to datasets by publication year. A match may come from the description or keywords. Study dates can differ from publication years. Each registered DOI counts once per search. Versions or parts of one study may each have a DOI.</p>
+      <p>DataCite infers a country from a creator’s or contributor’s institutional affiliation using Research Organization Registry (ROR) identifiers. A record can appear on both sides. Missing identifiers can exclude records from country results. Worldwide includes records without country information.</p>
+      <p>Totals include every match reported by DataCite. Browse eight at a time. Beyond the saved first page, browsing sends the displayed comparison to DataCite. Results can change between requests. A related DOI describes a connection reported by the depositor. Check access and reuse terms at the repository.</p>
+      <p><a href="https://support.datacite.org/docs/api-queries">DataCite query guide</a> · <a href="./data/datasets.json">Saved comparison (JSON)</a></p>
     </details>
   </section>
 </main>

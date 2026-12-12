@@ -1,7 +1,7 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Find Canadian research, compare the papers two studies cite and chart a decade of topic trends in SciX and PubMed.",
+  "description": "Find Canadian research, compare datasets by country, explore shared citations and chart topic trends in SciX and PubMed.",
   "category": "explorers",
   "tags": [
     "research",
@@ -11,7 +11,9 @@
     "evidence",
     "PubMed",
     "SciX",
-    "Semantic Scholar"
+    "Semantic Scholar",
+    "DataCite",
+    "datasets"
   ],
   "icon": "library-big",
   "url": "/researchledger/",
@@ -20,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Weekly Crossref samples, SciX and PubMed title counts, with live Crossref, PubMed and OpenAlex checks. Semantic Scholar helps choose starting papers.",
+    "detail": "Weekly Crossref and DataCite samples, SciX and PubMed trends, and live Crossref, PubMed, OpenAlex and DataCite searches. Semantic Scholar helps select papers.",
     "cadence": "Weekly"
   },
   "use_cases": [

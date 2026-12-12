@@ -1,3 +1,4 @@
+import {openDatasets,prepareTopic} from './datasets.mjs';
 import {initialTrends, bestPair, chartData, citation, crossrefURL, exactDOI, phrase, pubmedURL, sharedReferences} from './trail-model.mjs';
 import {doi} from './open-model.mjs';
 
@@ -30,7 +31,7 @@ const read=async url=>{
   return response.json();
 };
 const format=n=>n.toLocaleString('en-CA');
-const panels=['ledger','trends','trails'];
+const panels=['ledger','trends','trails','datasets'];
 let saved=null,loading=null;
 let pair=[],back=[],refMode='common',shown=8,busy=false;
 const records=new Map(), selector=['A','B'];
@@ -96,8 +97,9 @@ async function view(mode,update=true){
     $(name+'-view').hidden=mode!==name;
     $(name+'-show').setAttribute('aria-pressed',String(mode===name));
   }
-  $('source-link').href='#'+(mode==='ledger'?'method':mode==='trends'?'trend-method':'trail-method');
-  $('source-link').onclick=()=>{const target=$(mode==='trends'?'trend-method':'trail-method');if(mode!=='ledger')target.open=true;};
+  const method={ledger:'method',trends:'trend-method',trails:'trail-method',datasets:'dataset-method'}[mode];
+  $('source-link').href='#'+method;
+  $('source-link').onclick=()=>{const target=$(method);if(mode!=='ledger')target.open=true;};
   positionNotice();
   if(update){
     const url=new URL(location.href);
@@ -106,7 +108,8 @@ async function view(mode,update=true){
     url.hash='';
     if(url.href!==location.href)history.pushState(null,'',url);
   }
-  if(mode!=='ledger')await load();
+  if(mode==='datasets')await openDatasets();
+  else if(mode!=='ledger')await load();
 }
 for(const name of panels)$(name+'-show').onclick=()=>view(name);
 const restore=()=>view(new URLSearchParams(location.search).get('view'),false);
@@ -114,7 +117,7 @@ window.addEventListener('popstate',restore);
 document.querySelector('.skip').onclick=e=>{
   if(!$('ledger-view').hidden)return;
   e.preventDefault();
-  $($('trails-view').hidden?'trend-phrase':'trail-query').focus();
+  $(!$('datasets-view').hidden?'dataset-query':$('trails-view').hidden?'trend-phrase':'trail-query').focus();
 };
 
 function pick(slot,id){
@@ -304,6 +307,12 @@ function renderTrends(){
       line.append(element('strong',selector[k]+' · '+format(s.counts[i])+' matches'),' · ',
         link(s.name+' in '+s.index+' ↗',url));
       if(relative)line.append(' · '+heights[k][i]+'% of peak');
+      if(pair.findIndex(item=>item.name===s.name)===k){
+        line.append(' ',button('Find datasets for '+year,async()=>{
+          await view('datasets');
+          if(!$('datasets-view').hidden)prepareTopic(s.name,year);
+        }));
+      }
       detail.append(line);
     }
     detail.append(element('small','Open either search to see papers at the source. Counts can change as the indexes update.'));
