@@ -127,3 +127,29 @@
 @media(max-width:550px) {
   .ledger-tabs button:first-child {grid-column:1/-1}
 }
+
+/* A project as the common identifier across three catalogues. */
+#connections-view {margin-bottom:2rem}
+.gc-intro {font-size:1.12rem;max-width:74ch}
+.gc-head,.gc-controls,.gc-nav,.gc-presets,#grant-modes {display:flex;gap:.6em;align-items:center;flex-wrap:wrap}
+.gc-controls {align-items:end;background:var(--pale);padding:1rem;margin:1rem 0}
+.gc-controls label {flex:1 1 220px;min-width:0;margin:0}
+#connections-view select,#connections-view input {display:block;margin-top:.3rem;max-width:100%}
+#grant-number {font-weight:bold}
+.gc-head {justify-content:space-between;margin:1.6rem 0 1rem}
+.gc-head > div:first-child {flex:1 1 420px;min-width:0}
+#grant-org {margin:.2rem 0;font-size:clamp(20px,3vw,32px)}
+.gc-time {margin-top:1rem;padding:1em;border:1px solid var(--line);background:var(--white)}
+.gc-time span {color:var(--muted);font-size:.93rem}
+#grant-years {display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:.25rem;margin-top:.9em}
+#grant-years button {padding:4px 1px;min-height:123px;display:flex;flex-flow:column;justify-content:end;align-items:center;gap:2px}
+#grant-years button span {display:block;width:60%;background:var(--accent)}
+#grant-years button[aria-pressed=true] span {background:var(--gold)}
+#connections-view button[aria-pressed=true] {color:var(--white);background:var(--ink)}
+#grant-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:.85rem;margin:1em 0}
+#grant-list article {background:var(--white);padding:1em;border:1px solid var(--line);border-top:3px solid var(--ink);min-width:0}
+#grant-list h3 {font-size:1.05em;line-height:1.5;margin:.5em 0}
+#grant-list .gc-presets {font-size:.9rem;margin-top:.75rem}
+#grant-list button {font-size:.9rem;padding:.3em}
+#grant-method {padding:1rem 0;margin:1.5rem 0;border-top:1px solid var(--line)}
+#grant-method summary {font-weight:bold;cursor:pointer;margin-bottom:.7em}

@@ -1,3 +1,4 @@
+import {openConnections} from './connections.mjs';
 import {searchCitations} from './citations.mjs';
 import {openDatasets,prepareTopic} from './datasets.mjs';
 import {initialTrends, bestPair, chartData, citation, crossrefURL, exactDOI, phrase, pubmedURL, sharedReferences} from './trail-model.mjs';
@@ -32,7 +33,7 @@ const read=async url=>{
   return response.json();
 };
 const format=n=>n.toLocaleString('en-CA');
-const panels=['ledger','trends','trails','citations','datasets'];
+const panels=['ledger','trends','trails','citations','datasets','connections'];
 let saved=null,loading=null;
 let pair=[],back=[],refMode='common',shown=8,busy=false;
 const records=new Map(), selector=['A','B'];
@@ -98,9 +99,9 @@ async function view(mode,update=true){
     $(name+'-view').hidden=mode!==name;
     $(name+'-show').setAttribute('aria-pressed',String(mode===name));
   }
-  const method={ledger:'method',trends:'trend-method',trails:'trail-method',citations:'citation-method',datasets:'dataset-method'}[mode];
+  const method={ledger:'method',trends:'trend-method',trails:'trail-method',citations:'citation-method',datasets:'dataset-method',connections:'grant-method'}[mode];
   $('source-link').href='#'+method;
-  $('source-link').onclick=()=>{const target=$(method);if(mode!=='ledger')target.open=true;};
+  $('source-link').onclick=()=>{const target=$(method);if(mode!=='ledger'&&target)target.open=true;};
   positionNotice();
   if(update){
     const url=new URL(location.href);
@@ -109,7 +110,8 @@ async function view(mode,update=true){
     url.hash='';
     if(url.href!==location.href)history.pushState(null,'',url);
   }
-  if(mode==='datasets')await openDatasets();
+  if(mode==='connections')await openConnections();
+  else if(mode==='datasets')await openDatasets();
   else if(mode==='trails'||mode==='trends')await load();
 }
 for(const name of panels)$(name+'-show').onclick=()=>view(name);
@@ -118,6 +120,7 @@ window.addEventListener('popstate',restore);
 document.querySelector('.skip').onclick=e=>{
   if(!$('ledger-view').hidden)return;
   e.preventDefault();
+  if(!$('connections-view').hidden){$('grant-term')?.focus();return;}
   if(!$('citations-view').hidden){$('citation-query').focus();return;}
   $(!$('datasets-view').hidden?'dataset-query':$('trails-view').hidden?'trend-phrase':'trail-query').focus();
 };

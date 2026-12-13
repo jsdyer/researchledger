@@ -6,7 +6,17 @@ A public browser application at **https://coolcode.ca/researchledger/** for find
 Pick salmon, wildfire smoke or another topic to open real papers from the latest weekly sample. Try Surprise me for a single paper, or browse by university, funding award or recorded update. Each count covers this sample only.
 Open a paper and follow a suggested title to see what it shares with the first one. A matching name can refer to different people. Check the DOI at the publisher, trace a reported award or ask OpenAlex for an open copy.
 The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Citing papers follows a study forward to papers that cite it or back through its references in Europe PMC. Try Ship noise and orcas. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Open Datasets to compare research affiliations in two countries, then follow a dataset DOI to its repository. Live searches send terms to the selected index and do not start weekly collection.
+Open Grant connections and try UBC imaging. Switch to Brain interfaces for a project with all three output types. Choose a year to filter publications, or follow a shared record to a second award.
 <!-- /coolcode:guide -->
+
+## Grant connections
+
+[Follow US NIH core project numbers](https://coolcode.ca/researchledger/?view=connections) through [issued US patents](https://reporter.nih.gov/exporter/patents), [paper links](https://reporter.nih.gov/exporter/linktables), [publication years and titles](https://reporter.nih.gov/exporter/publications) and the [DataCite public DOI index](https://support.datacite.org/docs/api). A project match means reported shared funding. It does not establish a direct relationship between outputs, a patent assignment or a causal sequence.
+
+Run `python3 scripts/connections.py /path/to/empty-cache` to build a new edition. Use `--offline` with a retained cache to reproduce it. As of December 13, 2026 the importer selects US patent projects with an exact British Columbia institutional label or a matching DataCite dataset award from an R01 prefix search. It then requires linked papers from the 2008–2025 NIH publication and project-link files. The core ID keeps the activity code, institute and serial number. The file omits investigator details and abstracts. The same patent, PMID or DOI can credit more than one project. Dataset versions count separately. DataCite depositors can omit or vary grant references. This is a dated discovery sample.
+
+The controls search local metadata only. A search link contains the chosen project and filters. Following a record opens the selected external publisher, PubMed, NIH or Patent Attic. No key is required. Reuse the core project number for funding searches, PMID for citations and DOI for dataset details. Credit NIH RePORTER, NLM and DataCite. Metadata used for identification remains subject to original rights.
+
 
 ## Explore links between papers
 

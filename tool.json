@@ -1,7 +1,7 @@
 {
   "id": "researchledger",
   "title": "Research Ledger",
-  "description": "Find Canadian research, compare datasets by country, follow citing papers and chart topic trends in SciX and PubMed.",
+  "description": "Follow Canadian research, compare datasets, explore citations and trace papers, patents and datasets back to a shared grant.",
   "category": "explorers",
   "tags": [
     "research",
@@ -14,7 +14,12 @@
     "SciX",
     "Semantic Scholar",
     "DataCite",
-    "datasets"
+    "datasets",
+    "NIH RePORTER",
+    "grant connections",
+    "research patents",
+    "awards",
+    "shared funding"
   ],
   "icon": "library-big",
   "url": "/researchledger/",
@@ -23,7 +28,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Weekly Crossref and DataCite samples, SciX and PubMed trends, and live Crossref, PubMed, OpenAlex, Europe PMC and DataCite searches. Semantic Scholar helps select papers.",
+    "detail": "Weekly research samples and on-demand scholarly searches. A historical edition joins NIH project and publication tables with DataCite dataset awards.",
     "cadence": "Weekly"
   },
   "use_cases": [
