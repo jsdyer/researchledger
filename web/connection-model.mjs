@@ -39,3 +39,7 @@ export function csv(p){
     ...types.flatMap(t=>p[t].map(r=>[p.id,t,r[0],r[1],t==='patents'?'':r[2],r[t==='patents'?2:t==='papers'?3:4]]))]
     .map(r=>r.map(encode).join(',')).join('\r\n');
 }
+
+export function countLabel(n,plural){
+  return n.toLocaleString('en-CA')+' '+(n===1?plural.slice(0,-1):plural);
+}

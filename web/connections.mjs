@@ -1,4 +1,4 @@
-import {buildIndex,filter,calendar,records,types,csv} from './connection-model.mjs';
+import {buildIndex,filter,calendar,records,types,csv,countLabel} from './connection-model.mjs';
 const $=id=>document.getElementById(id);
 const node=(tag,value,cls='')=>{const n=document.createElement(tag);n.className=cls;if(value!=null)n.textContent=value;return n};
 function link(text,href){const a=node('a',text);a.href=href;a.rel='noreferrer';return a}
@@ -74,7 +74,7 @@ function mount(panel,{grants,shared}){
       for(let y=cal[0].year;y<=cal.at(-1).year;y++){
         const r=cal.find(c=>c.year===y)||{papers:0,datasets:0};
         const b=button(null,()=>{year=year===y?'':y;kind='all';sub.value='';max=9;draw()});
-        b.dataset.y=y;b.title=y+' · '+r.papers+' papers · '+r.datasets+' datasets';b.setAttribute('aria-label',b.title);
+        b.dataset.y=y;b.title=y+' · '+countLabel(r.papers,'papers')+' · '+countLabel(r.datasets,'datasets');b.setAttribute('aria-label',b.title);
         const h=node('span');h.style.height=72*(r.papers+r.datasets)/peak+'px';
         b.append(node('small',String(r.papers+r.datasets)),h,node('small',y));bars.append(b);
       }
@@ -95,13 +95,18 @@ function mount(panel,{grants,shared}){
     list.replaceChildren();modes.replaceChildren();
     const result=Object.fromEntries(types.map(t=>[t,records(p,t,sub.value,year)]));
     for(const t of ['all',...types]){
-      const label=t==='all'?'All':result[t].length+' '+t;
-      const b=button(label,()=>{kind=t;max=9;draw()});
+      const label=t==='all'?'All':countLabel(result[t].length,t);
+      const b=button(label,()=>{
+        kind=t;
+        max=9;
+        draw();
+        modes.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      });
       b.setAttribute('aria-pressed',String(t===kind));modes.append(b);
     }
     const shown=types.flatMap(t=>kind==='all'||t===kind?result[t].map(r=>[t,r]):[]);
     $('grant-count').textContent=(year?year+' publications · patents from all years · ':'')+
-      (shown.length?'Showing '+Math.min(max,shown.length)+' of '+shown.length+' records.':'No records match here. Try another filter or project.');
+      (shown.length?'Showing '+Math.min(max,shown.length)+' of '+countLabel(shown.length,'records')+'.':'No records match here. Try another filter or project.');
     if(!p.datasets.length&&!sub.value&&(kind==='all'||kind==='datasets'))$('grant-count').textContent+=' No matching dataset award was found in this sample.';
     for(const [t,r] of shown.slice(0,max)){
       const [id,title,y,journal,funder]=r,c=node('article'),meta=node('div',null,'eyebrow');
