@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-14T07:55:42Z",
+  "checkedAt": "2026-12-14T23:28:55Z",
   "count": 5,
   "records": {
     "10.3390/fire8110441": {
@@ -21,7 +21,7 @@
       "title": "Using low-cost air quality sensors to estimate wildfire smoke infiltration into childcare facilities in British Columbia, Canada",
       "status": "listed",
       "source": "https://openalex.org/W4391477619",
-      "providerUpdated": "2026-12-11T08:11:17.765722",
+      "providerUpdated": "2026-12-14T07:07:11.269271",
       "landing": "https://doi.org/10.1088/2752-5309/ad1fd6",
       "pdf": "",
       "venue": "Environmental Research Health",
@@ -35,7 +35,7 @@
       "title": "Health impact analysis of PM2.5 from wildfire smoke in Canada (2013–2015, 2017–2018)",
       "status": "listed",
       "source": "https://openalex.org/W3015573661",
-      "providerUpdated": "2026-12-12T07:42:16.572039",
+      "providerUpdated": "2026-12-14T07:07:11.269271",
       "landing": "https://doi.org/10.1016/j.scitotenv.2020.138506",
       "pdf": "https://www.sciencedirect.com/science/article/pii/S0048969720320192/pdf",
       "venue": "The Science of The Total Environment",
