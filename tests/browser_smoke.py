@@ -12,6 +12,41 @@ ROOT=Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
+def cinii_check(browser, base):
+    def row(i):
+        return dict(id=str(1000000000000000000+i),year=2010+i,topics=['Pacific coast'] if i==2 else [])
+    at='2026-12-18T00:00:00Z'
+    sample=dict(terms=['Canada','カナダ'],limit=2,groups=[dict(total=521,rows=[row(1),row(2)]),
+                                                   dict(total=240,rows=[row(2),row(3)])])
+    for width in [360,1280]:
+        page=browser.new_page(viewport={'width':width,'height':880})
+        payload=dict(status='ok',sample=sample,checkedAt=at,lastSuccessAt=at)
+        page.route('**/data/cinii.json',lambda route:route.fulfill(json=payload))
+        page.goto(base+'?view=cinii')
+        expect(page.locator('#cinii-count')).to_have_text('3 records')
+        expect(page.locator('#cinii-summary')).to_contain_text('521')
+        page.select_option('#cinii-set','both')
+        expect(page.locator('#cinii-count')).to_have_text('1 record')
+        expect(page.locator('#cinii-results a')).to_have_attribute('href','https://cir.nii.ac.jp/crid/1000000000000000002?lang=en')
+        page.select_option('#cinii-topic','other')
+        expect(page.locator('#cinii-count')).to_have_text('0 records')
+        page.click('#cinii-reset')
+        expect(page.locator('#cinii-count')).to_have_text('3 records')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.click('#ledger-show')
+        page.click('#cinii-show')
+        expect(page.locator('#cinii-board')).to_be_visible()
+        payload.update(status='rejected',checkedAt='2026-12-19T00:00:00Z')
+        page.reload()
+        expect(page.locator('#cinii-status.warning')).to_contain_text('rejected access')
+        expect(page.locator('#cinii-count')).to_have_text('3 records')
+        payload.update(sample=None,lastSuccessAt=None)
+        page.reload()
+        expect(page.locator('#cinii-status')).to_contain_text('No earlier sample')
+        expect(page.locator('#cinii-board')).to_be_hidden()
+        page.close()
+
+
 def main():
     screenshots=ROOT/'browser-checks'; screenshots.mkdir(exist_ok=True)
     records=json.loads((ROOT/'web/data/ledger.json').read_text())['captures'][0]['records']
@@ -30,6 +65,7 @@ def main():
                 expect(page.locator('#detail')).to_contain_text('Capture comparison')
                 page.wait_for_selector('.group-link')
                 base=page.url
+                cinii_check(browser,base)
                 assert page.evaluate("""() => [...document.querySelectorAll('.group-link')].every(a=>{
                     a.click();
                     return document.querySelectorAll('.record').length===Number(a.querySelector('strong').textContent)

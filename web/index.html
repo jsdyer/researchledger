@@ -19,7 +19,36 @@
     <button id="citations-show" aria-pressed="false">Citing papers</button>
     <button id="datasets-show" aria-pressed="false">Datasets</button>
     <button id="connections-show" aria-pressed="false">Grant connections</button>
+    <button id="cinii-show" aria-pressed="false">CiNii Japan</button>
   </nav>
+  <section class="lens" id="cinii-view" aria-labelledby="cinii-title" hidden>
+    <p class="eyebrow">JAPAN · CiNii RESEARCH</p>
+    <h1 id="cinii-title">One place, <em>two searches</em></h1>
+    <p class="intro">What changes when you look for the same place in two scripts? Compare two ranked pages of article results from Japan’s National Institute of Informatics.</p>
+    <p id="cinii-status" role="status">Reading the saved comparison…</p>
+    <div id="cinii-board" hidden>
+      <div id="cinii-summary"></div>
+      <p id="cinii-explanation"></p>
+      <div class="cinii-filters">
+        <label>Show records from<select id="cinii-set"></select></label>
+        <label>Publication decade<select id="cinii-decade"></select></label>
+        <label>Title clue<select id="cinii-topic"></select></label>
+        <button id="cinii-reset" type="button">Reset filters</button>
+      </div>
+      <p id="cinii-note" class="lens-tip"></p>
+      <h2 id="cinii-count" aria-live="polite"></h2>
+      <p class="lens-tip">Open a CiNii Research ID (CRID) for the full title, authors and any available text. The numbers beside each search show the result’s position on the saved page.</p>
+      <ul id="cinii-results"></ul>
+      <button id="cinii-more" type="button" hidden>Show more records</button>
+    </div>
+    <details id="cinii-method" tabindex="-1">
+      <summary>Source and method</summary>
+      <p>Source · <a href="https://cir.nii.ac.jp/?lang=en" rel="noreferrer">CiNii Research</a>, National Institute of Informatics, Japan. Weekly <a href="https://support.nii.ac.jp/en/cir/r_opensearch">article title searches</a> use relevance order. Search terms can match alternate titles and do not determine the language or nationality of a paper.</p>
+      <p>Each shared identifier counts once in the combined list. Different records can describe the same work. Absence from either page tells us nothing about later results. A publication year can refer to a forthcoming issue.</p>
+      <p>Title clues come from <a href="./cinii-config.json">our English and Japanese keyword list</a>. Simple text matches can miss relevant works or include unrelated ones. Open the source to check. We retain identifiers, years, derived tags and counts. Original records remain with their publishers. <a href="https://support.nii.ac.jp/en/cinii/copyright">Rights and links</a> · <a href="./data/cinii.json">Saved comparison (JSON)</a></p>
+      <p>Filtering uses local data. Following an external link sends you to the selected site.</p>
+    </details>
+  </section>
   <section class="lens" id="connections-view" aria-label="Grant connections" hidden></section>
   <div id="ledger-view">
 

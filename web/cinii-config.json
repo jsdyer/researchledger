@@ -1,0 +1,14 @@
+{
+  "terms": ["Canada", "カナダ"],
+  "limit": 100,
+  "topics": {
+    "Pacific coast": ["British Columbia", "Vancouver", "Pacific", "ブリティッシュコロンビア", "バンクーバー", "太平洋"],
+    "Atlantic coast": ["Atlantic", "Nova Scotia", "Newfoundland", "Halifax", "大西洋", "ノバスコシア", "ハリファックス"],
+    "Arctic & climate": ["Arctic", "glacier", "climate", "warming", "北極", "氷河", "気候", "温暖化"],
+    "Water & wildlife": ["fish", "salmon", "wildlife", "water", "river", "lake", "forest", "魚", "サケ", "鮭", "湖", "森林", "河川"],
+    "Migration & community": ["migration", "migrant", "diaspora", "community", "multicultural", "移民", "移住", "多文化", "日系"],
+    "Language & learning": ["language", "school", "educati", "learning", "college", "university", "言語", "教育", "学校", "大学", "学習"],
+    "Health & care": ["health", "medicin", "patient", "hospital", "nursing", "健康", "医療", "患者", "病院", "看護"],
+    "Economy & policy": ["trade", "polic", "econom", "industr", "govern", "貿易", "政策", "経済", "産業", "政府"]
+  }
+}

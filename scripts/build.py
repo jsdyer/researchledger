@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
+from cinii import build_health
 from discovery import generate as generate_discovery
 from funding import generate as generate_funding
 from open_copies import generate as generate_open_copies
@@ -79,6 +80,7 @@ def build(root=ROOT):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
         (stage / ".nojekyll").touch()
+        build_health(stage)
         generate_rss(root,stage)
         generate_funding(stage)
         generate_open_copies(stage)

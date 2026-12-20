@@ -24,16 +24,24 @@ jobs:
       contents: write
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
+      cinii_failed: ${{ steps.cinii.outputs.failed }}
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: true
+          persist-credentials: false
+          ref: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'refs/heads/main' || github.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Check CiNii Research title searches
+        id: cinii
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'push' || hashFiles('web/data/cinii.json') == '')
+        env:
+          CINII_APP_ID: ${{ secrets.CINII_APP_ID }}
+        run: python3 scripts/cinii.py
       - name: Capture the Crossref sample
         id: collect
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.refresh == true || hashFiles('web/data/institution-coverage.json') == '')
@@ -77,15 +85,20 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Retain validated data capture
-        if: github.ref == 'refs/heads/main' && (steps.collect.outcome == 'success' || steps.trails.outcome == 'success')
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (steps.collect.outcome == 'success' || steps.trails.outcome == 'success' || steps.cinii.outcome == 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/data/datasets.json web/data/ledger.json web/data/institution-coverage.json web/data/open-copies.json
-          if test -s web/data/trails.json; then git add -- web/data/trails.json web/data/trail-status.json; fi
+          if [[ "${{ steps.collect.outcome }}" == "success" ]]; then
+            git add web/data/datasets.json web/data/ledger.json web/data/institution-coverage.json web/data/open-copies.json
+          fi
+          if [[ "${{ steps.trails.outcome }}" == "success" ]]; then git add -- web/data/trails.json web/data/trail-status.json; fi
+          if [[ "${{ steps.cinii.outcome }}" == "success" ]]; then git add -- web/data/cinii.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "data: retain weekly Research Ledger captures"
-            git push origin HEAD:main
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
           fi
       - name: Save browser screenshots
         if: always()
@@ -123,3 +136,14 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: publish
+
+  cinii-health:
+    if: needs.build.outputs.cinii_failed == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report a failed CiNii check while allowing Pages to publish the warning
+        run: |
+          echo '::error::CiNii check failed. See the public status and last successful capture.'
+          exit 1

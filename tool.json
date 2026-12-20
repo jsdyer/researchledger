@@ -19,7 +19,12 @@
     "grant connections",
     "research patents",
     "awards",
-    "shared funding"
+    "shared funding",
+    "CiNii Research",
+    "Japan",
+    "Japanese research",
+    "bilingual title search",
+    "CRID"
   ],
   "icon": "library-big",
   "url": "/researchledger/",
@@ -28,7 +33,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Weekly research samples and on-demand scholarly searches. A historical edition joins NIH project and publication tables with DataCite dataset awards.",
+    "detail": "Weekly Crossref, DataCite, citation and CiNii title samples, live scholarly searches and a historical NIH grant comparison.",
     "cadence": "Weekly"
   },
   "use_cases": [

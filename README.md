@@ -7,7 +7,27 @@ Pick salmon, wildfire smoke or another topic to open real papers from the latest
 Open a paper and follow a suggested title to see what it shares with the first one. A matching name can refer to different people. Check the DOI at the publisher, trace a reported award or ask OpenAlex for an open copy.
 The local filter searches metadata. To go further, try a suggested live search or enter a topic, title, author or DOI. Citing papers follows a study forward to papers that cite it or back through its references in Europe PMC. Try Ship noise and orcas. Paper trails compares reference lists by DOI. Start with a connected pair and replace one paper with a shared reference. Topic trends compares ten complete years of title matches. Try wildfire in SciX and PubMed, then add a PubMed phrase of your own. Open Datasets to compare research affiliations in two countries, then follow a dataset DOI to its repository. Live searches send terms to the selected index and do not start weekly collection.
 Open Grant connections and try UBC imaging. Switch to Brain interfaces for a project with all three output types. Choose a year to filter publications, or follow a shared record to a second award.
+Try CiNii Japan to compare Canada and カナダ in article title searches. Choose Both pages, then follow a matching ID to the original catalogue record.
 <!-- /coolcode:guide -->
+
+## Compare searches in Japan
+
+[CiNii Japan](https://coolcode.ca/researchledger/?view=cinii) compares two title searches in [CiNii Research](https://cir.nii.ac.jp/?lang=en), operated by the National Institute of Informatics, Japan. Each [OpenSearch article query](https://support.nii.ac.jp/en/cir/r_opensearch) requests the first page ordered by relevance. The large totals are the index counts at collection time. All overlap counts and filters refer only to the saved pages.
+
+Join by the complete CiNii Research ID (CRID), stored as a string. For example, two pages of 100 results with 23 common IDs yield 177 distinct IDs. The second search adds 77 IDs beyond the first page. Different IDs can represent the same work. Index coverage, ordering, alternate titles and transliteration affect the result. Matches do not establish paper language, author nationality or collaboration. An undated result remains undated.
+
+The page can filter by search, publication decade and topic clue. The collector normalizes the returned title with Unicode NFKC and case folding, then checks for substrings in the configured word lists. These are informal clues and may miss terms or match unrelated material. A paper may have several clues. Open an ID to inspect the original record. Filters stay on the device. An external click opens CiNii.
+
+### Refresh and access
+
+Add the [NII application ID](https://support.nii.ac.jp/en/cinii/api/developer) to the GitHub Actions repository secrets as `CINII_APP_ID`. The existing Pages workflow makes two requests with a pause on the first main build without a capture, every Monday at 05:43 UTC and on manual runs. For a manual run use **Actions → Research Ledger → Run workflow** on main. Leave **Refresh saved research sample** unchecked to update CiNii alone. Set it to refresh the original sources too.
+
+Edit [web/cinii-config.json](web/cinii-config.json) to change the pair of title terms, choose a page limit from 1 to 200, or add English and Japanese keyword clues under a short English label. Use two well-populated searches. Rerun the workflow manually after changing settings. Both pages must contain the expected number of results, with valid and unique identifiers in each. Empty or truncated responses keep the previous pair together. The source terms and limits travel with the capture so a failed refresh still labels the old edition correctly.
+
+The [saved comparison](https://coolcode.ca/researchledger/data/cinii.json) records the latest attempt and the last successful check separately. A failed check publishes the warning and earlier data and fails a dedicated job. The [health file](https://coolcode.ca/researchledger/api-health.json) contains just the variable name, state and times. An offline build without a sample shows a pending state. The browser does not call the keyed endpoint. Do not log the query URL or retain the provider response.
+
+Credit the National Institute of Informatics, Japan. This non-commercial comparison keeps CRIDs, ranks, aggregate counts, publication years and derived topic labels. Article titles, names, abstracts and full text stay out of the published sample. [NII Web API regulations](https://support.nii.ac.jp/sites/default/files/cinii/en_webapi-term.pdf) and [source-specific rights](https://support.nii.ac.jp/en/cinii/copyright) apply. Consult NII before adapting the integration for commercial use.
+
 
 ## Grant connections
 
