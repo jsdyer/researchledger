@@ -181,3 +181,9 @@ and guides. Pages without the shared layout use `/assets/tool-finder.js` alone,
 which adds no visit counter. After editing a template, run
 `python3 scripts/build.py` and publish through the existing main branch
 workflow. Check a nested page on CoolCode after deployment.
+
+## Browser download size
+
+Saved captures share identical metadata fields. A change in a title, author, award or any nested field creates a separate value. All comparisons remain available locally. The complete public JSON keeps its address and is the fallback when streaming decompression or the smaller copy is unavailable. No new service is needed.
+
+Run `python3 scripts/build.py` to regenerate the browser copies. The build compares gzip sizes and warns if an optimized file exceeds 500,000 bytes. This is a project performance target. After building, run `node tests/check-downloads.mjs` to compare every decoded field with the original and exercise fallback responses.

@@ -1,3 +1,4 @@
+import {readSnapshot} from './compact.mjs';
 import {citeFromLedger,traceFromLedger} from './trails.mjs';
 import {connections,normalize, filterRecords, fundingGroups, fundingMatches, searchURL, citation, csv, compareRecord, histogram, validateSavedSearches} from './model.mjs';
 import {openPanel} from './open-copies.mjs';
@@ -269,8 +270,7 @@ $('search-mode').addEventListener('change',() => { const disabled = $('search-mo
 $('export-csv').addEventListener('click',() => download('research-ledger.csv',csv(state.visible,state.mode === 'saved' ? capture().capturedAt : state.liveAt),'text/csv;charset=utf-8'));
 try {
   const configResponse=await fetch('./config.json');if(!configResponse.ok)throw Error('Configuration unavailable');config=await configResponse.json();for(const i of config.institutions){const o=el('option',i.label);o.value=i.id;$('institution').append(o);}try{savedSearches=validateSavedSearches(JSON.parse(localStorage.getItem(savedKey)));}catch{}renderSavedSearches();
-  const response = await fetch('./data/ledger.json'); if (!response.ok) throw new Error('Saved collection unavailable');
-  state.ledger = await response.json(); if (!state.ledger.captures?.length) throw new Error('No captures');
+  state.ledger = await readSnapshot('./data/ledger.json'); if (!state.ledger.captures?.length) throw new Error('No captures');
   $('capture-count').textContent = state.ledger.captures.length;
   $('latest-date').textContent = prettyDate(state.ledger.captures[0].capturedAt);
   state.ledger.captures.forEach((c,i) => { const option=el('option',datetime(c.capturedAt)); option.value=i; $('capture').append(option); });

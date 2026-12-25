@@ -91,6 +91,8 @@ def build(root=ROOT):
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + entries + '</urlset>\n'
         )
+        from browser_copy import publish
+        publish(stage)
         if output.exists():
             shutil.rmtree(output)
         shutil.copytree(stage, output)
